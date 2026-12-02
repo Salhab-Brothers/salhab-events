@@ -1,5 +1,5 @@
 # Keeps production Supabase in step with this repo: applies new migrations and deploys the
-# `submit` function after a merge to main, and checks weekly that nothing drifted.
+# `submit` and `calendar` functions after a merge to main, and checks weekly that nothing drifted.
 # Setup, secrets and the one-time baseline are described in README.md ("Deploying the backend").
 #
 # Database commands use the existing SUPABASE_DB_URL secret (the session pooler string, which
@@ -137,6 +137,18 @@ jobs:
         run: npx supabase db push --skip-vault --yes --remote="$SUPABASE_DB_URL"
       - name: Deploy the submit function (JWT check off, the public forms call it without a login)
         run: npx supabase functions deploy submit --no-verify-jwt --use-api --yes --remote="$PROJECT_REF"
+      - name: Deploy the calendar function (public too: calendar apps send no login)
+        run: npx supabase functions deploy calendar --no-verify-jwt --use-api --yes --remote="$PROJECT_REF"
+      # A calendar file with no key must come back; 401 would mean the JWT check is still on, 500 that the
+      # function found no key to read with, 502 that the database could not be read.
+      - name: Check the live calendar feed
+        env:
+          SITE_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          code=$(curl -s -o feed.ics -w '%{http_code}' --max-time 60 "$SITE_URL/functions/v1/calendar")
+          echo "calendar feed answered HTTP $code"
+          test "$code" = 200
+          head -1 feed.ics | grep -q '^BEGIN:VCALENDAR'
       # No token must be refused with 403. A 401 would mean the JWT check is still on; 404 means no function.
       - name: Check the live function
         env:

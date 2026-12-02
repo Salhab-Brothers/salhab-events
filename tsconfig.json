@@ -20,6 +20,7 @@
   },
   "include": [
     "src", "e2e", "vite.config.ts", "playwright.config.ts",
-    "supabase/functions/submit/validate.ts", "supabase/functions/submit/handler.ts", "supabase/functions/submit/*.test.ts"
+    "supabase/functions/submit/validate.ts", "supabase/functions/submit/handler.ts", "supabase/functions/submit/*.test.ts",
+    "supabase/functions/calendar/feed.ts", "supabase/functions/calendar/handler.ts", "supabase/functions/calendar/*.test.ts"
   ]
 }

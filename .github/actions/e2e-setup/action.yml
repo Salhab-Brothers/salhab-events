@@ -33,6 +33,10 @@ runs:
         # The system packages come from the Ubuntu mirror, which now and then crawls (one run sat on it for
         # the whole 15 minutes the job is allowed). A normal install takes under a minute, so give each try
         # 3 minutes and try again: packages already downloaded are kept, so a retry carries on where it was.
+        # A try that times out stops npx but not the apt-get it started, which carries on and keeps the dpkg
+        # lock. Without this, the next try failed at once on that lock (seen on a run with a slow mirror).
+        # With it, the next try waits for that apt-get to finish, and then finds the packages installed.
+        echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99wait-for-lock > /dev/null
         install_browser() {
           for attempt in 1 2 3; do
             timeout 3m npx playwright install --with-deps $BROWSERS && return 0

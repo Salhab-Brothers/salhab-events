@@ -11,4 +11,13 @@ describe('CalendarPage', () => {
     expect(screen.getByText('اليوم كاملاً')).toBeInTheDocument(); // legend
     expect(screen.getByText(/مناسبة المستقبل -/)).toBeInTheDocument();
   });
+
+  it('offers the calendar subscription between the summary and the grid', () => {
+    const { container } = render(<CalendarPage bookings={[]} />);
+    const order = [...container.firstElementChild!.children].map(el => el.tagName);
+    expect(screen.getByRole('link', { name: /اشترك/ })).toHaveAttribute('href', 'webcal://localhost:54321/functions/v1/calendar');
+    expect(order.indexOf('DETAILS')).toBeGreaterThan(0);
+    expect(order.indexOf('DETAILS')).toBeLessThan(order.length - 1);
+  });
 });
+

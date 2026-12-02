@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { freeSlots, isSlotFree, nextFreeDays, nextFreeWeekend } from './availability';
+import { freeSlots, isSlotFree, nextFreeDays, nextFreeWeekend, daySlots, dayState } from './availability';
 import { makeBooking } from '@/test/factories';
+import type { TimeSlot } from '@/types';
 import { addDays, format } from 'date-fns';
 
 const day = '2026-06-20';   // a Saturday
@@ -51,3 +52,27 @@ describe('nextFreeDays reach and input', () => {
     expect(nextFreeDays([], from, 2)).toEqual(['2026-01-02', '2026-01-03']);
   });
 });
+
+describe('daySlots and dayState', () => {
+  const on = (...slots: TimeSlot[]) =>
+    daySlots(slots.map((time_slot, i) => makeBooking({ id: `d${i}`, date: day, time_slot })), day);
+
+  it('lists the three time-of-day slots in order, each open or taken', () => {
+    expect(on('wedding').map(s => [s.value, s.open])).toEqual([['lunch', true], ['afternoon', true], ['wedding', false]]);
+    expect(on('wedding')[0]!.label).toBe('ظهراً');
+  });
+  it('closes every slot for a whole-day booking, and ignores cancelled bookings and other days', () => {
+    expect(on('full').every(s => !s.open)).toBe(true);
+    expect(daySlots([makeBooking({ date: day, time_slot: 'full', status: 'cancelled' })], day).every(s => s.open)).toBe(true);
+    expect(daySlots([makeBooking({ date: '2026-06-21', time_slot: 'full' })], day).every(s => s.open)).toBe(true);
+  });
+  it('is free with nothing taken, full with everything taken, partial in between', () => {
+    expect(dayState(on())).toBe('free');
+    expect(dayState(on('lunch'))).toBe('partial');
+    expect(dayState(on('lunch', 'afternoon'))).toBe('partial');
+    expect(dayState(on('lunch', 'afternoon', 'wedding'))).toBe('full');
+    expect(dayState(on('full'))).toBe('full');
+    expect(dayState([])).toBe('free');
+  });
+});
+

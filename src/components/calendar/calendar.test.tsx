@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@/test/user';
-import DayCell, { type SlotStatus } from './DayCell';
+import DayCell from './DayCell';
+import { daySlots } from '@/lib/availability';
+import type { TimeSlot } from '@/types';
 import DayDetailModal from './DayDetailModal';
 import CalendarGrid from './CalendarGrid';
 import { getIslamicEvents } from '@/lib/islamicDates';
@@ -11,26 +13,28 @@ vi.mock('@/components/EventCardDownload', () => ({
   default: ({ booking }: { booking: { event_name: string } }) => <span>card:{booking.event_name}</span>,
 }));
 
+/** The slots of a day with these slots booked, as the grid works them out from real bookings. */
+const slotsWith = (...booked: TimeSlot[]) => daySlots(booked.map((time_slot, i) => makeBooking({ id: `s${i}`, date: '2026-06-09', time_slot })), '2026-06-09');
+
 const cellProps = {
   day: new Date(2026, 5, 9),
   dateStr: '2026-06-09',
-  status: 'free' as SlotStatus,
+  slots: slotsWith(),
   isToday: false,
   isFriSat: false,
-  hasBooking: false,
   hasConflict: false,
 };
 
 describe('DayCell', () => {
-  it.each(['free', 'daytime', 'wedding', 'mixed', 'full'] as SlotStatus[])('renders %s', (status) => {
-    render(<DayCell {...cellProps} status={status} />);
+  it.each([['free', []], ['partly booked', ['lunch']], ['full', ['full']]] as [string, TimeSlot[]][])('renders a %s day', (_name, booked) => {
+    render(<DayCell {...cellProps} slots={slotsWith(...booked)} />);
     expect(screen.getByRole('button')).toHaveTextContent('9');
   });
 
   it('highlights weekends only when free', () => {
     const { rerender } = render(<DayCell {...cellProps} isFriSat />);
     expect(screen.getByRole('button').className).toContain('ring-primary/20');
-    rerender(<DayCell {...cellProps} isFriSat status="full" />);
+    rerender(<DayCell {...cellProps} isFriSat slots={slotsWith('full')} />);
     expect(screen.getByRole('button').className).not.toContain('ring-primary/20');
   });
 
@@ -39,10 +43,9 @@ describe('DayCell', () => {
     expect(screen.getByRole('button').className).toContain('ring-primary ');
   });
 
-  it('shows the conflict warning and booking dot', () => {
-    render(<DayCell {...cellProps} hasConflict hasBooking />);
+  it('shows the conflict warning', () => {
+    render(<DayCell {...cellProps} hasConflict />);
     expect(screen.getByTitle('تعارض في الحجز')).toBeInTheDocument();
-    expect(screen.getByRole('button').querySelector('.rounded-full')).not.toBeNull();
   });
 
   it('decorates Islamic dates, but not when it is today', () => {
@@ -67,15 +70,20 @@ describe('DayCell names', () => {
   const DATE = 'الثلاثاء، 9 حزيران، 6 / 2026';
 
   it.each([
-    ['free', 'متاح'], ['daytime', 'محجوز ظهراً أو عصراً'], ['wedding', 'محجوز مساءً'],
-    ['mixed', 'محجوز ظهراً ومساءً'], ['full', 'محجوز اليوم كاملاً'],
-  ] as [SlotStatus, string][])('says in words that a %s day is "%s", not only in colour', (status, words) => {
-    render(<DayCell {...cellProps} status={status} onClick={vi.fn()} />);
+    [[], 'متاح'],
+    [['lunch'], 'محجوز ظهراً، متاح عصراً ومساءً'],
+    [['wedding'], 'محجوز مساءً، متاح ظهراً وعصراً'],
+    [['lunch', 'wedding'], 'محجوز ظهراً ومساءً، متاح عصراً'],
+    [['lunch', 'afternoon'], 'محجوز ظهراً وعصراً، متاح مساءً'],
+    [['full'], 'محجوز اليوم كاملاً'],
+    [['lunch', 'afternoon', 'wedding'], 'محجوز اليوم كاملاً'],
+  ] as [TimeSlot[], string][])('says in words what is booked and what is open (%j), not only in colour', (booked, words) => {
+    render(<DayCell {...cellProps} slots={slotsWith(...booked)} onClick={vi.fn()} />);
     expect(name()).toBe(`${DATE}، ${words}`);
   });
 
   it('says only which day it is, and is not a button to press, once the day has passed', () => {
-    render(<DayCell {...cellProps} status="full" />);
+    render(<DayCell {...cellProps} slots={slotsWith('full')} />);
     expect(name()).toBe(DATE);
     expect(screen.getByRole('button')).toBeDisabled();
   });
@@ -86,15 +94,60 @@ describe('DayCell names', () => {
   });
 
   it('adds today, a clash and a holiday to the name, in that order', () => {
-    render(<DayCell {...cellProps} dateStr="2026-05-26" day={new Date(2026, 4, 26)} status="wedding" isToday hasConflict onClick={vi.fn()} />);
-    expect(name()).toBe('الثلاثاء، 26 أيار، 5 / 2026، اليوم، محجوز مساءً، تعارض في الحجز، يوم عرفة');
+    render(<DayCell {...cellProps} dateStr="2026-05-26" day={new Date(2026, 4, 26)} slots={slotsWith('wedding')} isToday hasConflict onClick={vi.fn()} />);
+    expect(name()).toBe('الثلاثاء، 26 أيار، 5 / 2026، اليوم، محجوز مساءً، متاح ظهراً وعصراً، تعارض في الحجز، يوم عرفة');
   });
 
-  it('keeps the day number as the visible text, and hides the dot, the clash sign and the holiday emoji from screen readers', () => {
-    render(<DayCell {...cellProps} dateStr="2026-05-26" day={new Date(2026, 4, 26)} hasBooking hasConflict onClick={vi.fn()} />);
+  it('keeps the day number as the visible text, and hides the small bars, the clash sign and the holiday emoji from screen readers', () => {
+    render(<DayCell {...cellProps} dateStr="2026-05-26" day={new Date(2026, 4, 26)} slots={slotsWith('lunch')} hasConflict onClick={vi.fn()} />);
     const button = screen.getByRole('button');
     expect(button.querySelector('span')!.textContent).toBe('26');
     expect([...button.querySelectorAll('span[aria-hidden="true"]')]).toHaveLength(3);
+  });
+});
+
+describe('DayCell look', () => {
+  const classes = () => screen.getByRole('button').className;
+
+  it('keeps a free day quiet: no fill, no gold, no small bars', () => {
+    render(<DayCell {...cellProps} />);
+    expect(classes()).not.toContain('bg-amber');
+    expect(classes()).toContain('border-transparent');
+    expect(screen.getByRole('button').querySelector('[data-slot]')).toBeNull();
+  });
+
+  it('gives a partly booked day a soft gold fill and a full day a solid one', () => {
+    const { rerender } = render(<DayCell {...cellProps} slots={slotsWith('lunch')} />);
+    expect(classes()).toContain('bg-amber-100');
+    expect(classes()).not.toContain('bg-amber-700');
+    rerender(<DayCell {...cellProps} slots={slotsWith('full')} />);
+    expect(classes()).toContain('bg-amber-700');
+    expect(classes()).not.toContain('bg-amber-100');
+  });
+
+  it('shows the three slots as small bars in time order, the taken ones marked', () => {
+    render(<DayCell {...cellProps} slots={slotsWith('lunch', 'wedding')} />);
+    const bars = [...screen.getByRole('button').querySelectorAll('[data-slot]')];
+    expect(bars.map(b => b.getAttribute('data-slot'))).toEqual(['lunch', 'afternoon', 'wedding']);
+    expect(bars.map(b => b.getAttribute('data-open'))).toEqual(['false', 'true', 'false']);
+    expect(bars.map(b => b.className.includes('opacity-25'))).toEqual([false, true, false]);   // open ones are faint
+  });
+
+  it('shows every bar taken on a full day', () => {
+    render(<DayCell {...cellProps} slots={slotsWith('full')} />);
+    expect([...screen.getByRole('button').querySelectorAll('[data-slot]')].map(b => b.getAttribute('data-open'))).toEqual(['false', 'false', 'false']);
+  });
+
+  it('keeps the number readable on a full day, even on today', () => {
+    const { rerender } = render(<DayCell {...cellProps} isToday slots={slotsWith('full')} />);
+    expect(screen.getByRole('button').querySelector('span')!.className).not.toContain('text-primary');
+    rerender(<DayCell {...cellProps} isToday slots={slotsWith('lunch')} />);
+    expect(screen.getByRole('button').querySelector('span')!.className).toContain('text-primary');
+  });
+
+  it('dims a free day that has passed and cannot be opened', () => {
+    render(<DayCell {...cellProps} />);
+    expect(classes()).toContain('disabled:text-muted-foreground/50');
   });
 });
 
@@ -281,7 +334,8 @@ describe('CalendarGrid details', () => {
   const at = (monthLabel: RegExp, n: string) =>
     within(screen.getByText(monthLabel).parentElement!).getByText(n).closest('button')!;
   const june = (n: string) => at(/حزيران، 6/, n);
-  const looks = (el: HTMLElement) => ['emerald-50', 'amber-100', 'violet-100', 'orange-100', 'red-100'].filter(c => el.className.includes(`bg-${c}`));
+  const looks = (el: HTMLElement) => el.className.includes('bg-amber-700') ? 'full' : el.className.includes('bg-amber-100') ? 'partial' : 'free';
+  const bars = (el: HTMLElement) => [...el.querySelectorAll('[data-slot]')].map(b => (b.getAttribute('data-open') === 'true' ? 'open' : 'taken'));
 
   const week = [
     makeBooking({ id: '1', date: '2026-06-20', time_slot: 'wedding' }),
@@ -294,28 +348,28 @@ describe('CalendarGrid details', () => {
     makeBooking({ id: '11', date: '2026-06-30', time_slot: 'full', status: 'cancelled' }),
   ];
 
-  it('colours each day by what is booked on it', () => {
+  it('shows each day as free, partly booked or full, with the slots that are taken', () => {
     render(<CalendarGrid bookings={week} />);
-    expect(looks(june('18'))).toEqual(['emerald-50']);     // nothing booked
-    expect(looks(june('20'))).toEqual(['violet-100']);     // evening only
-    expect(looks(june('22'))).toEqual(['orange-100']);     // lunch and evening
-    expect(looks(june('23'))).toEqual(['amber-100']);      // lunch (old name) only
-    expect(looks(june('24'))).toEqual(['red-100']);        // all three slots count as full
-    expect(looks(june('25'))).toEqual(['red-100']);        // whole day
-    expect(looks(june('29'))).toEqual(['amber-100']);      // lunch and afternoon
-    expect(looks(june('30'))).toEqual(['emerald-50']);     // cancelled does not count
+    expect([looks(june('18')), bars(june('18'))]).toEqual(['free', []]);                                  // nothing booked
+    expect([looks(june('20')), bars(june('20'))]).toEqual(['partial', ['open', 'open', 'taken']]);        // evening only
+    expect([looks(june('22')), bars(june('22'))]).toEqual(['partial', ['taken', 'open', 'taken']]);       // lunch and evening
+    expect([looks(june('23')), bars(june('23'))]).toEqual(['partial', ['taken', 'open', 'open']]);        // lunch (old name) only
+    expect([looks(june('24')), bars(june('24'))]).toEqual(['full', ['taken', 'taken', 'taken']]);         // all three slots
+    expect([looks(june('25')), bars(june('25'))]).toEqual(['full', ['taken', 'taken', 'taken']]);         // whole day
+    expect([looks(june('29')), bars(june('29'))]).toEqual(['partial', ['taken', 'taken', 'open']]);       // lunch and afternoon
+    expect([looks(june('30')), bars(june('30'))]).toEqual(['free', []]);                                  // cancelled does not count
   });
 
-  it('shows the booking dot and the conflict warning only on days ahead', () => {
+  it('shows the small bars and the conflict warning only on days ahead', () => {
     render(<CalendarGrid bookings={[
       ...week,
       makeBooking({ id: 'p1', date: '2026-06-03', time_slot: 'lunch' }), makeBooking({ id: 'p2', date: '2026-06-03', time_slot: 'lunch' }),
     ]} />);
-    expect(june('20').querySelector('.rounded-full')).not.toBeNull();
-    expect(june('18').querySelector('.rounded-full')).toBeNull();
-    expect(june('3').querySelector('.rounded-full')).toBeNull();
+    expect(bars(june('20'))).toHaveLength(3);
+    expect(bars(june('18'))).toHaveLength(0);
+    expect(bars(june('3'))).toHaveLength(0);
     expect(within(june('3')).queryByTitle('تعارض في الحجز')).toBeNull();
-    expect(looks(june('3'))).toEqual(['emerald-50']);
+    expect(looks(june('3'))).toBe('free');
   });
 
   it('lets today be opened, but not yesterday', async () => {
@@ -357,9 +411,9 @@ describe('CalendarGrid details', () => {
 
   it('follows the bookings when they change', () => {
     const { rerender } = render(<CalendarGrid bookings={[]} />);
-    expect(looks(june('20'))).toEqual(['emerald-50']);
+    expect(looks(june('20'))).toBe('free');
     rerender(<CalendarGrid bookings={[makeBooking({ id: 'n', date: '2026-06-20', time_slot: 'full' }), makeBooking({ id: 'm', date: '2026-11-02' })]} />);
-    expect(looks(june('20'))).toEqual(['red-100']);
+    expect(looks(june('20'))).toBe('full');
     expect(screen.getByText(/تشرين الثاني، 11/)).toBeInTheDocument();
   });
 
@@ -371,13 +425,14 @@ describe('CalendarGrid details', () => {
     expect(within(june('24')).getByTitle('تعارض في الحجز')).toBeInTheDocument();
   });
 
-  it('explains the colours and the holiday rings in the legend', () => {
+  it('explains the three states, the small bars and the holiday rings in the legend', () => {
     const { container } = render(<CalendarGrid bookings={[]} />);
     const legend = container.firstElementChild!.firstElementChild!.firstElementChild!;
-    expect(legend.querySelectorAll('span.w-4')).toHaveLength(8);   // five colours and three holiday rings, each with its swatch
-    for (const label of ['حر', 'ظهراً / عصراً', 'ظهراً + مساءً', 'مساءً', 'اليوم كاملاً', 'رمضان (تقريبي)', 'عيد الفطر / الأضحى', 'يوم عرفة']) {
+    expect(legend.querySelectorAll('span.w-4')).toHaveLength(6);   // three states and three holiday rings, each with its swatch
+    for (const label of ['متاح', 'محجوز جزئياً', 'اليوم كاملاً', 'الأشرطة الصغيرة: ظهراً، عصراً، مساءً', 'رمضان (تقريبي)', 'عيد الفطر / الأضحى', 'يوم عرفة']) {
       expect(legend.textContent).toContain(label);
     }
+    expect(legend.querySelectorAll('span.w-2\\.5')).toHaveLength(3);   // the example bars: one taken, two open
   });
 
   it('writes the weekday names out in full for screen readers and short above the cells', () => {

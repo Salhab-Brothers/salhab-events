@@ -5,9 +5,10 @@ import {
   startOfToday, isSameDay, getDay, isBefore
 } from 'date-fns';
 import { formatMonthYear } from '@/lib/levantineMonths';
-import DayCell, { type SlotStatus } from './DayCell';
+import DayCell from './DayCell';
 import DayDetailModal, { type SelectedDay } from './DayDetailModal';
 import { normalizeSlot } from '@/lib/data';
+import { daySlots } from '@/lib/availability';
 import type { Booking } from '@/types';
 import { getIslamicEvents } from '@/lib/islamicDates';
 
@@ -73,23 +74,6 @@ export default function CalendarGrid({ bookings }: { bookings: Booking[] }) {
     return set;
   }, [bookingMap]);
 
-  // Returns the "dominant" visual status for the day cell color
-  const getSlotStatus = (dateStr: string): SlotStatus => {
-    const dayBookings = bookingMap[dateStr] || [];
-    if (!dayBookings.length) return 'free';
-    const slots = dayBookings.map(b => normalizeSlot(b.time_slot));
-    if (slots.includes('full')) return 'full';
-    const hasLunch = slots.includes('lunch');
-    const hasAfternoon = slots.includes('afternoon');
-    const hasWedding = slots.includes('wedding');
-    // All three daytime slots booked → show as full
-    if (hasLunch && hasAfternoon && hasWedding) return 'full';
-    // Wedding only or wedding + others
-    if (hasWedding && !hasLunch && !hasAfternoon) return 'wedding';
-    // Only lunch and/or afternoon remain (plus possibly a wedding)
-    return hasWedding ? 'mixed' : 'daytime';
-  };
-
   const handleDayClick = (day: Date, dateStr: string) => {
     const dayBookings = bookingMap[dateStr] || [];
     const dayOfWeek = getDay(day);
@@ -103,17 +87,23 @@ export default function CalendarGrid({ bookings }: { bookings: Booking[] }) {
       <div className="mb-4 lg:sticky lg:top-16 lg:z-10 lg:bg-card/95 lg:backdrop-blur-sm lg:py-2">
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-body">
           {[
-            { label: 'حر',              cls: 'bg-emerald-100 border border-emerald-200 dark:bg-emerald-950/20 dark:border-emerald-900/40' },
-            { label: 'ظهراً / عصراً',   cls: 'bg-amber-100 border border-amber-200 dark:bg-amber-900/30 dark:border-amber-800/50' },
-            { label: 'ظهراً + مساءً',   cls: 'bg-orange-100 border border-orange-200 dark:bg-orange-900/30 dark:border-orange-800/50' },
-            { label: 'مساءً',           cls: 'bg-violet-100 border border-violet-200 dark:bg-violet-900/30 dark:border-violet-800/50' },
-            { label: 'اليوم كاملاً',    cls: 'bg-red-100 border border-red-200 dark:bg-red-900/30 dark:border-red-800/50' },
+            { label: 'متاح',          cls: 'border border-border' },
+            { label: 'محجوز جزئياً',  cls: 'bg-amber-100 border border-amber-200 dark:bg-amber-900/30 dark:border-amber-800/50' },
+            { label: 'اليوم كاملاً',  cls: 'bg-amber-700 border border-amber-700 dark:bg-amber-500 dark:border-amber-500' },
           ].map(({ label, cls }) => (
             <div key={label} className="flex items-center gap-1.5">
               <span className={`w-4 h-4 rounded ${cls}`} />
               <span className="text-muted-foreground">{label}</span>
             </div>
           ))}
+          <div className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="flex gap-0.5 text-amber-900 dark:text-amber-200">
+              <span className="h-[3px] w-2.5 rounded-full bg-current" />
+              <span className="h-[3px] w-2.5 rounded-full bg-current opacity-25" />
+              <span className="h-[3px] w-2.5 rounded-full bg-current opacity-25" />
+            </span>
+            <span className="text-muted-foreground">الأشرطة الصغيرة: ظهراً، عصراً، مساءً (الداكن محجوز)</span>
+          </div>
           <div className="hidden sm:block w-full border-t border-border/30" />
           {[
             { label: 'رمضان (تقريبي)', emoji: '🌙', ring: 'ring-2 ring-indigo-400' },
@@ -158,12 +148,10 @@ export default function CalendarGrid({ bookings }: { bookings: Booking[] }) {
                 {emptyCells.map((_, i) => <div key={`empty-${i}`} />)}
                 {days.map(day => {
                   const dateStr = format(day, 'yyyy-MM-dd');
-                  const status = getSlotStatus(dateStr);
                   const isToday = isSameDay(day, today);
                   const isPast = isBefore(day, today) && !isToday;
                   const dayOfWeek = getDay(day);
                   const isFriSat = IS_WEEKEND_DOW(dayOfWeek);
-                  const hasBooking = !isPast && (bookingMap[dateStr] || []).length > 0;
                   const hasConflict = !isPast && conflictDates.has(dateStr);
 
                   return (
@@ -171,10 +159,9 @@ export default function CalendarGrid({ bookings }: { bookings: Booking[] }) {
                       key={dateStr}
                       day={day}
                       dateStr={dateStr}
-                      status={isPast ? 'free' : status}
+                      slots={daySlots(isPast ? [] : bookingMap[dateStr] ?? [], dateStr)}
                       isToday={isToday}
                       isFriSat={isFriSat}
-                      hasBooking={hasBooking}
                       hasConflict={hasConflict}
                       onClick={isPast ? undefined : () => handleDayClick(day, dateStr)}
                     />

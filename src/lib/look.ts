@@ -1,3 +1,4 @@
+// Stryker disable StringLiteral: the strings here are CSS classes, which the screenshot and browser tests cover
 // The few colours that carry meaning, so that the same thing looks the same on every page.
 //   gold    booked (soft gold partly booked, solid gold full)
 //   teal    the brand, and what needs a decision, and success

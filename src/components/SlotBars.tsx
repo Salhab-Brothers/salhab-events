@@ -1,3 +1,4 @@
+// Stryker disable StringLiteral: the strings here are CSS classes, which the screenshot and browser tests cover
 import type { DaySlot } from '@/lib/availability';
 
 /**

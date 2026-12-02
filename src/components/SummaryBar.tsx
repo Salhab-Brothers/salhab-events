@@ -19,15 +19,11 @@ export default function SummaryBar({ bookings }: { bookings: Booking[] }) {
       icon: CheckCircle,
       label: 'إجمالي المحجوز',
       value: `${bookedCount} يوم`,
-      color: 'text-primary',
-      bg: 'bg-primary/10',
     },
     {
       icon: Clock,
       label: 'المناسبات القادمة',
       value: `${upcoming.length} مناسبة`,
-      color: 'text-amber-700 dark:text-amber-400',
-      bg: 'bg-amber-50 dark:bg-amber-950/30',
     },
     {
       icon: CalendarDays,
@@ -35,24 +31,22 @@ export default function SummaryBar({ bookings }: { bookings: Booking[] }) {
       value: nextEvent
         ? `${nextEvent.event_name} - ${format(parseISO(nextEvent.date), 'd MMMM', { locale: ar })}`
         : 'لا توجد مناسبات قادمة',
-      color: 'text-blue-600 dark:text-blue-400',
-      bg: 'bg-blue-50 dark:bg-blue-950/30',
     },
   ];
 
   return (
     <div className="grid grid-cols-1 gap-3 mb-5 sm:mb-6 min-[22rem]:grid-cols-2 lg:grid-cols-3">
-      {stats.map(({ icon: Icon, label, value, color, bg }, i) => (
+      {stats.map(({ icon: Icon, label, value }, i) => (
         <div
           key={label}
-          className={`flex min-w-0 items-center gap-3 sm:gap-4 px-3 py-3 sm:px-5 sm:py-4 rounded-xl border border-border/50 ${bg} ${i === 2 ? 'min-[22rem]:col-span-2 lg:col-span-1' : ''}`}
+          className={`flex min-w-0 items-center gap-3 sm:gap-4 px-3 py-3 sm:px-5 sm:py-4 rounded-xl border ${i === 2 ? 'border-primary/30 bg-primary/10' : 'border-border/50 bg-card'} ${i === 2 ? 'min-[22rem]:col-span-2 lg:col-span-1' : ''}`}
         >
-          <div className={`p-2 sm:p-2.5 rounded-lg bg-white/60 dark:bg-black/20 shrink-0 ${color}`}>
+          <div className="p-2 sm:p-2.5 rounded-lg bg-primary/10 text-primary shrink-0">
             <Icon size={20} />
           </div>
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground font-body">{label}</p>
-            <p className={`text-sm font-heading font-semibold mt-0.5 ${color} leading-tight`}>{value}</p>
+            <p className="text-sm font-heading font-semibold mt-0.5 text-foreground leading-tight">{value}</p>
           </div>
         </div>
       ))}

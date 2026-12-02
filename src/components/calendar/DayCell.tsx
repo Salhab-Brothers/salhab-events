@@ -3,6 +3,8 @@ import { format } from 'date-fns';
 import { formatFullDateStr } from '@/lib/levantineMonths';
 import { getIslamicEvents, getIslamicStyle } from '@/lib/islamicDates';
 import { dayState, type DayState, type DaySlot } from '@/lib/availability';
+import { HOLIDAY_RING } from '@/lib/look';
+import SlotBars from '@/components/SlotBars';
 
 // Free days stay quiet so that the booked ones stand out; the gold is the hall's accent.
 const STATE_STYLES: Record<DayState, string> = {
@@ -17,13 +19,6 @@ const stateWords = (state: DayState, slots: DaySlot[]) => {
   if (state === 'full') return 'محجوز اليوم كاملاً';
   const names = (open: boolean) => slots.filter(s => s.open === open).map(s => s.label).join(' و');
   return `محجوز ${names(false)}، متاح ${names(true)}`;
-};
-
-// Islamic event overlays (ring/border highlight)
-const ISLAMIC_RING: Record<'eid' | 'arafah' | 'ramadan', string> = {
-  eid:     'ring-2 ring-purple-400 dark:ring-purple-500',
-  arafah:  'ring-2 ring-teal-400 dark:ring-teal-500',
-  ramadan: 'ring-2 ring-indigo-400 dark:ring-indigo-500',
 };
 
 const ISLAMIC_EMOJI: Record<'eid' | 'arafah' | 'ramadan', string> = {
@@ -67,7 +62,7 @@ export default function DayCell({ day, dateStr, slots, isToday, isFriSat, hasCon
         ${STATE_STYLES[state]}
         ${isFriSat && state === 'free' ? 'ring-1 ring-primary/20' : ''}
         ${isToday ? 'ring-2 ring-primary ring-offset-1 ring-offset-background font-bold' : ''}
-        ${islamicStyle && !isToday ? ISLAMIC_RING[islamicStyle] : ''}
+        ${islamicStyle && !isToday ? HOLIDAY_RING : ''}
       `}
       title={islamicEvents.map(e => e.label).join(' | ') || dateStr}
       data-date={dateStr}
@@ -89,13 +84,7 @@ export default function DayCell({ day, dateStr, slots, isToday, isFriSat, hasCon
       )}
 
       {/* The three time-of-day slots: the dark ones are taken, so a booking never depends on colour alone */}
-      {state !== 'free' && (
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-[3px] mx-auto flex w-fit gap-0.5">
-          {slots.map(s => (
-            <span key={s.value} data-slot={s.value} data-open={s.open} className={`h-[3px] w-2.5 rounded-full bg-current ${s.open ? 'opacity-25' : ''}`} />
-          ))}
-        </span>
-      )}
+      {state !== 'free' && <SlotBars slots={slots} className="absolute inset-x-0 bottom-[3px] mx-auto w-fit" />}
     </button>
   );
 }

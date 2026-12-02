@@ -22,6 +22,7 @@ export default {
         noto: ['Cairo Variable', 'sans-serif'],
       },
       colors: {
+        gold: 'hsl(var(--gold))',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
@@ -82,10 +83,6 @@ export default {
         'accordion-up': 'accordion-up 0.2s ease-out',
         'fade-in': 'fade-in 0.3s ease-out',
       },
-      safelist: [
-        'booked-morning', 'booked-evening', 'booked-full', 'free-day',
-        'text-booked-morning', 'text-booked-evening', 'text-booked-full',
-      ]
     }
   },
   plugins: [animate],

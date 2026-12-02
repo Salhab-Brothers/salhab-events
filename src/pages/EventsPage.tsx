@@ -6,26 +6,15 @@ import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { TIME_SLOT_LABELS, STATUS_LABELS } from '@/lib/data';
+import { TIME_SLOT_LABELS, STATUS_LABELS, normalizeSlot } from '@/lib/data';
+import { slotsTakenBy } from '@/lib/availability';
+import { SLOT_CHIP, BOOKING_STATUS, DIWAN_CHIP } from '@/lib/look';
+import SlotBars from '@/components/SlotBars';
 import { EVENT_TYPES, eventTypeOf } from '@/lib/stats';
-import type { Booking, BookingStatus, TimeSlot } from '@/types';
-
-const SLOT_BADGE: Record<TimeSlot, string> = {
-  lunch:     'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 border-amber-200 dark:border-amber-800',
-  afternoon: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200 border-blue-200 dark:border-blue-800',
-  wedding:   'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-200 border-violet-200 dark:border-violet-800',
-  full:      'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 border-red-200 dark:border-red-800',
-  morning:   'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 border-amber-200 dark:border-amber-800',
-  evening:   'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-200 border-violet-200 dark:border-violet-800',
-};
-
-const STATUS_BADGE: Record<BookingStatus, string> = {
-  confirmed: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200',
-  pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-200',
-  cancelled: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
-};
+import type { Booking } from '@/types';
 
 const EVENT_TYPE_FILTERS = ['الكل', ...EVENT_TYPES];
+
 const SLOT_FILTERS = [
   { value: 'all', label: 'الكل' },
   { value: 'lunch', label: 'ظهراً' },
@@ -210,15 +199,12 @@ export default function EventsPage({ bookings }: { bookings: Booking[] }) {
             >
               <h3 className="font-heading font-bold text-base text-foreground mb-2 break-words">{booking.event_name}</h3>
               <div className="flex flex-wrap items-center gap-2 mb-3">
-                <span className={`text-xs px-2 py-0.5 rounded-full border font-body ${SLOT_BADGE[booking.time_slot]}`}>
+                <span className={SLOT_CHIP}>
                   {TIME_SLOT_LABELS[booking.time_slot]}
+                  <SlotBars slots={slotsTakenBy(normalizeSlot(booking.time_slot))} bar="h-1 w-2.5" />
                 </span>
-                <span className={`text-xs px-2 py-0.5 rounded-full font-body ${STATUS_BADGE[booking.status]}`}>
-                  {STATUS_LABELS[booking.status]}
-                </span>
-                {booking.book_diwan && (
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-200 dark:border-emerald-800 font-body">✅ الديوان</span>
-                )}
+                <span className={BOOKING_STATUS[booking.status]}>{STATUS_LABELS[booking.status]}</span>
+                {booking.book_diwan && <span className={DIWAN_CHIP}>الديوان</span>}
               </div>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-body text-muted-foreground">
                 <div className="flex items-center gap-1.5">

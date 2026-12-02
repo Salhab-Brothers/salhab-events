@@ -1,4 +1,5 @@
 // Stryker disable StringLiteral: the strings here are CSS classes and wording, which the screenshot and browser tests cover
+import { SUCCESS_BOX } from '@/lib/look';
 import { useState, type FormEvent } from 'react';
 import { format } from 'date-fns';
 import { CheckCircle } from 'lucide-react';
@@ -204,9 +205,9 @@ export default function AddBookingPage({ bookings, onBookingAdded, editingBookin
 
         {/* Success */}
         {success && (
-          <div className="flex items-center gap-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl p-4">
-            <CheckCircle size={18} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <p className="text-sm font-body font-medium text-emerald-700 dark:text-emerald-300">
+          <div className={`flex items-center gap-3 p-4 ${SUCCESS_BOX}`}>
+            <CheckCircle size={18} className="shrink-0" />
+            <p className="text-sm font-body font-medium">
               تم {editingBooking ? 'تعديل' : 'إضافة'} الحجز بنجاح!
             </p>
           </div>

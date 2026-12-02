@@ -28,10 +28,8 @@
     --radius: 0.75rem;
 
     /* Custom app tokens */
-    --booked-morning: 38 65% 52%;
-    --booked-evening: 210 55% 42%;
-    --booked-full: 20 10% 38%;
-    --free-day: 158 45% 88%;
+    /* The hall's gold: what is booked (see src/lib/look.ts) */
+    --gold: 26 90% 37%;
 
     --font-heading: 'Cairo Variable', sans-serif;
     --font-body: 'Cairo Variable', sans-serif;
@@ -59,10 +57,7 @@
     --input: 20 10% 20%;
     --ring: 183 65% 42%;
 
-    --booked-morning: 38 55% 45%;
-    --booked-evening: 210 45% 38%;
-    --booked-full: 20 8% 32%;
-    --free-day: 158 30% 22%;
+    --gold: 38 92% 50%;
   }
 }
 
@@ -89,27 +84,6 @@
   }
   .font-body {
     font-family: var(--font-body);
-  }
-  .booked-morning {
-    background-color: hsl(var(--booked-morning));
-  }
-  .booked-evening {
-    background-color: hsl(var(--booked-evening));
-  }
-  .booked-full {
-    background-color: hsl(var(--booked-full));
-  }
-  .free-day {
-    background-color: hsl(var(--free-day));
-  }
-  .text-booked-morning {
-    color: hsl(var(--booked-morning));
-  }
-  .text-booked-evening {
-    color: hsl(var(--booked-evening));
-  }
-  .text-booked-full {
-    color: hsl(var(--booked-full));
   }
 }
 /* Pages and dialogs fade in, but for people who asked their device for less motion they simply appear. */

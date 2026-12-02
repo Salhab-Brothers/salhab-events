@@ -31,7 +31,7 @@ describe('EventsPage', () => {
     expect(screen.getByText(/عرض/).textContent).toContain('6');
     expect(screen.getAllByText('مؤكد', { selector: 'span.rounded-full' }).length).toBeGreaterThan(0);
     expect(screen.getByText('معلّق', { selector: 'span.rounded-full' })).toBeInTheDocument();
-    expect(screen.getByText('✅ الديوان')).toBeInTheDocument();
+    expect(screen.getByText('الديوان')).toBeInTheDocument();
   });
 
   it('can show past events, counting only non-cancelled ones', async () => {
@@ -207,6 +207,47 @@ describe('EventsPage details', () => {
     await userEvent.click(statusSelect);
     await userEvent.click(await screen.findByRole('option', { name: 'معلّق' }));
     expect(screen.getByRole('button', { name: /مسح الفلاتر/ })).toBeInTheDocument();
+  });
+});
+
+describe('EventsPage colours', () => {
+  const card = (title: string) => screen.getByText(title).closest('.rounded-xl')!;
+  const slotChip = (title: string) => card(title).querySelector('.bg-muted\\/40')!;
+  const open = (el: Element) => [...el.querySelectorAll('[data-slot]')].map(b => b.getAttribute('data-open'));
+
+  it('shows the time of day as its word plus the same three bars as the calendar, in no colour of its own', () => {
+    render(<EventsPage bookings={[
+      makeBooking({ id: 'a', date: '2026-06-20', event_name: 'غداء أ', time_slot: 'lunch' }),
+      makeBooking({ id: 'b', date: '2026-06-21', event_name: 'عصر ب', time_slot: 'afternoon' }),
+      makeBooking({ id: 'c', date: '2026-06-22', event_name: 'مساء ج', time_slot: 'evening' }),   // an old name for the evening
+      makeBooking({ id: 'd', date: '2026-06-23', event_name: 'كامل د', time_slot: 'full' }),
+    ]} />);
+    expect(open(slotChip('غداء أ'))).toEqual(['false', 'true', 'true']);
+    expect(open(slotChip('عصر ب'))).toEqual(['true', 'false', 'true']);
+    expect(open(slotChip('مساء ج'))).toEqual(['true', 'true', 'false']);
+    expect(open(slotChip('كامل د'))).toEqual(['false', 'false', 'false']);
+    expect(slotChip('غداء أ').textContent).toBe('ظهراً');
+    for (const title of ['غداء أ', 'عصر ب', 'مساء ج', 'كامل د']) expect(slotChip(title).className).not.toMatch(/amber|blue|violet|red/);
+  });
+
+  it('keeps a confirmed booking quiet, marks a pending one in the brand colour (dashed) and a cancelled one in red', () => {
+    render(<EventsPage bookings={[
+      makeBooking({ id: 'a', date: '2026-06-20', event_name: 'حفل أول', status: 'confirmed' }),
+      makeBooking({ id: 'b', date: '2026-06-21', event_name: 'حفل ثان', status: 'pending' }),
+      makeBooking({ id: 'c', date: '2026-06-22', event_name: 'حفل ثالث', status: 'cancelled' }),
+    ]} />);
+    const status = (title: string, word: string) => within(card(title) as HTMLElement).getByText(word);
+    expect(status('حفل أول', 'مؤكد').className).toContain('text-muted-foreground');
+    expect(status('حفل ثان', 'معلّق').className).toContain('border-dashed');
+    expect(status('حفل ثان', 'معلّق').className).toContain('text-primary');
+    expect(status('حفل ثالث', 'ملغي').className).toContain('text-destructive');
+  });
+
+  it('marks the diwan in the brand colour, without an emoji', () => {
+    render(<EventsPage bookings={[makeBooking({ id: 'a', date: '2026-06-20', event_name: 'ديوان', book_diwan: true })]} />);
+    const chip = within(card('ديوان') as HTMLElement).getByText('الديوان');
+    expect(chip.className).toContain('text-primary');
+    expect(chip.textContent).toBe('الديوان');
   });
 });
 

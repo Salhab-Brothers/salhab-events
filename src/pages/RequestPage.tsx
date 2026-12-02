@@ -85,8 +85,8 @@ export default function RequestPage({ bookings = [] }: { bookings?: Booking[] })
   if (submitted) {
     return (
       <div className="animate-fade-in flex flex-col items-center justify-center min-h-[50vh] text-center px-4">
-        <div className="w-24 h-24 bg-emerald-100 dark:bg-emerald-900/30 rounded-full flex items-center justify-center mb-6">
-          <CheckCircle size={44} className="text-emerald-600 dark:text-emerald-400" />
+        <div className="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+          <CheckCircle size={44} className="text-primary" />
         </div>
         <h2 className="font-heading font-bold text-2xl text-foreground mb-3">تم إرسال طلبك بنجاح</h2>
         <p className="font-body text-muted-foreground max-w-sm">

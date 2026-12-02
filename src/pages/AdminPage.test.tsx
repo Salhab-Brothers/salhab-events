@@ -157,7 +157,7 @@ describe('AdminPage bookings', () => {
     const { container } = render(<AdminPage {...p} />);
     await goTo('الحجوزات');
     expect([...container.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['أول', 'ثاني']);
-    expect(screen.getByText('🏛️ الديوان')).toBeInTheDocument();
+    expect(screen.getByText('الديوان')).toBeInTheDocument();
     expect(p.bookings[0]!.id).toBe('b2');
   });
 
@@ -282,7 +282,7 @@ describe('AdminPage tabs and details', () => {
   it('shows the diwan badge only on bookings that have one, and labels the row buttons by event', async () => {
     render(<AdminPage {...{ ...props(), bookings: [makeBooking({ event_name: 'عرس سامي', book_diwan: false })] }} />);
     await goTo('الحجوزات');
-    expect(screen.queryByText('🏛️ الديوان')).toBeNull();
+    expect(screen.queryByText('الديوان')).toBeNull();
     expect(screen.getByRole('button', { name: 'تعديل عرس سامي' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'حذف عرس سامي' })).toBeInTheDocument();
   });
@@ -307,6 +307,28 @@ describe('AdminPage wording and logging', () => {
     Booking.create.mockRejectedValue(new Error('down'));
     await userEvent.click(screen.getByText('قبول'));
     await waitFor(() => expect(console.error).toHaveBeenCalledWith('Admin action failed', expect.any(Error)));
+  });
+});
+
+describe('AdminPage colours', () => {
+  it('marks a request that waits for a decision in the brand colour, keeps an approved one quiet and a rejected one red', () => {
+    render(<AdminPage {...{ ...props(), requests: [
+      makeRequest({ id: 'p', event_name: 'ينتظر', status: 'pending' }),
+      makeRequest({ id: 'a', event_name: 'مقبول أ', status: 'approved' }),
+      makeRequest({ id: 'r', event_name: 'مرفوض ر', status: 'rejected' }),
+    ] }} />);
+    const badge = (word: string) => screen.getByText(word, { selector: 'span.rounded-full' });
+    expect(badge('بانتظار المراجعة').className).toContain('bg-primary/10');
+    expect(badge('مقبول').className).toContain('text-muted-foreground');
+    expect(badge('مرفوض').className).toContain('text-destructive');
+  });
+
+  it('shows a booking\'s time of day as its word plus the three bars, and the diwan in the brand colour', async () => {
+    render(<AdminPage {...{ ...props(), bookings: [makeBooking({ id: 'x', event_name: 'ظهر', time_slot: 'lunch', book_diwan: true })] }} />);
+    await goTo('الحجوزات');
+    const card = screen.getByText('ظهر').closest('.rounded-xl')!;
+    expect([...card.querySelectorAll('[data-slot]')].map(b => b.getAttribute('data-open'))).toEqual(['false', 'true', 'true']);
+    expect(screen.getByText('الديوان').className).toContain('text-primary');
   });
 });
 

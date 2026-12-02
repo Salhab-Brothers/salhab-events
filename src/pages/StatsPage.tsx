@@ -2,16 +2,17 @@
 import { useMemo, type ReactNode } from 'react';
 import { parseISO, isAfter, startOfToday } from 'date-fns';
 import { LEVANTINE_MONTHS } from '@/lib/levantineMonths';
-import { BarChart, PieChart } from '@/components/charts';
+import { BarChart } from '@/components/charts';
+import SlotBars from '@/components/SlotBars';
+import { slotsTakenBy } from '@/lib/availability';
 import { CalendarDays, TrendingUp, Clock, CheckCircle, CalendarCheck, Flame } from 'lucide-react';
 import { normalizeSlot, type CanonicalSlot } from '@/lib/data';
 import { busiestMonth, eventTypeCounts, shortMonth, weekendAvailability } from '@/lib/stats';
 import type { Booking } from '@/types';
 
-const PRIMARY = 'hsl(var(--primary))';
+const GOLD = 'hsl(var(--gold))';   // what is booked, as on the calendar
 const FREE = 'hsl(var(--muted-foreground) / 0.3)';
 const DIM = 'hsl(var(--muted-foreground) / 0.4)';
-const SLOT_COLORS: Record<CanonicalSlot, string> = { lunch: '#f59e0b', afternoon: '#3b82f6', wedding: '#7c3aed', full: '#ef4444' };
 const SLOT_LABELS: Record<CanonicalSlot, string> = { lunch: 'غداء ظهراً', afternoon: 'خطبة / طلبة عصراً', wedding: 'حفل زفاف مساءاً', full: 'اليوم كاملاً' };
 const DAY_NAMES = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
@@ -68,12 +69,12 @@ export default function StatsPage({ bookings }: { bookings: Booking[] }) {
   const busiest = useMemo(() => busiestMonth(active), [active]);
 
   const statCards = [
-    { icon: CalendarDays, label: 'إجمالي الحجوزات', value: active.length, color: 'text-primary', bg: 'bg-primary/10' },
-    { icon: TrendingUp, label: 'المناسبات القادمة', value: upcoming, color: 'text-amber-700 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-950/30' },
-    { icon: CheckCircle, label: 'المناسبات المنتهية', value: past, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950/30' },
-    { icon: Clock, label: 'الوقت الأكثر حجزاً', value: slotData[0]?.name ?? '-', color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-950/30' },
-    { icon: CalendarCheck, label: 'جمعات وسبوت متاحة خلال 3 أشهر', value: freeWeekendDays, color: 'text-teal-700 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-950/30' },
-    { icon: Flame, label: 'أكثر شهر ازدحاماً', value: busiest ? busiest.month : '-', color: 'text-rose-700 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-950/30' },
+    { icon: CalendarDays, label: 'إجمالي الحجوزات', value: active.length },
+    { icon: TrendingUp, label: 'المناسبات القادمة', value: upcoming },
+    { icon: CheckCircle, label: 'المناسبات المنتهية', value: past },
+    { icon: Clock, label: 'الوقت الأكثر حجزاً', value: slotData[0]?.name ?? '-' },
+    { icon: CalendarCheck, label: 'جمعات وسبوت متاحة خلال 3 أشهر', value: freeWeekendDays },
+    { icon: Flame, label: 'أكثر شهر ازدحاماً', value: busiest ? busiest.month : '-' },
   ];
 
   // Stryker disable BooleanLiteral,ObjectLiteral,ArrayDeclaration,UnaryOperator: chart settings and look, which jsdom cannot show (the screenshots do)
@@ -86,14 +87,14 @@ export default function StatsPage({ bookings }: { bookings: Booking[] }) {
 
       {/* Stat cards */}
       <div className="grid grid-cols-1 gap-3 mb-8 min-[22rem]:grid-cols-2 sm:grid-cols-3">
-        {statCards.map(({ icon: Icon, label, value, color, bg }) => (
-          <div key={label} className={`flex min-w-0 items-center gap-3 p-4 rounded-xl border border-border/50 ${bg} shadow-sm`}>
-            <div className={`p-2 rounded-lg bg-white/60 dark:bg-black/20 ${color}`}>
+        {statCards.map(({ icon: Icon, label, value }) => (
+          <div key={label} className="flex min-w-0 items-center gap-3 p-4 rounded-xl border border-border/50 bg-card shadow-sm">
+            <div className="p-2 rounded-lg bg-primary/10 text-primary">
               <Icon size={18} />
             </div>
             <div className="min-w-0">
               <p className="text-sm font-body text-muted-foreground leading-tight">{label}</p>
-              <p className={`font-heading font-bold text-lg leading-tight break-words ${color}`}>{value}</p>
+              <p className="font-heading font-bold text-lg leading-tight break-words text-foreground">{value}</p>
             </div>
           </div>
         ))}
@@ -107,35 +108,38 @@ export default function StatsPage({ bookings }: { bookings: Booking[] }) {
             <p className="text-sm font-body text-muted-foreground text-center py-10">لا توجد بيانات</p>
           ) : (
             <ChartFrame summary={monthlyData.map(d => `${d.month}: ${d.count}`)}>
-            <BarChart data={monthlyData.map(d => ({ label: d.month, segments: [{ value: d.count, color: PRIMARY, title: `${d.count} حجز` }] }))} />
+            <BarChart data={monthlyData.map(d => ({ label: d.month, segments: [{ value: d.count, color: GOLD, title: `${d.count} حجز` }] }))} />
             </ChartFrame>
           )}
         </div>
 
-        {/* Slot pie */}
+        {/* How the time slots are shared */}
         <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-sm">
           <h2 className="font-heading font-bold text-base text-foreground mb-4">توزيع أوقات الحجز</h2>
           {active.length === 0 ? (
             <p className="text-sm font-body text-muted-foreground text-center py-10">لا توجد بيانات</p>
           ) : (
             <>
-              <ChartFrame summary={[]}>
-              <PieChart slices={slotData.map(s => ({ value: s.value, color: SLOT_COLORS[s.slot], title: `${s.name}: ${s.value}` }))} />
-              </ChartFrame>
-              {/* External legend */}
-              <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 mt-3">
-                {slotData.map((entry) => {
-                  const total = slotData.reduce((s, e) => s + e.value, 0);
-                  const pct = ((entry.value / total) * 100).toFixed(0);
+              <ul className="space-y-3">
+                {slotData.map((s) => {
+                  const total = slotData.reduce((sum, e) => sum + e.value, 0);
+                  const share = (s.value / total) * 100;
                   return (
-                    <div key={entry.slot} className="flex items-center gap-1.5 font-body text-sm text-foreground">
-                      <span style={{ background: SLOT_COLORS[entry.slot] }} className="inline-block w-3 h-3 rounded-sm shrink-0" />
-                      <span>{entry.name}</span>
-                      <span className="text-muted-foreground">{pct}%</span>
-                    </div>
+                    <li key={s.slot}>
+                      <div className="mb-1 flex items-center justify-between gap-2 font-body text-sm">
+                        <span className="flex items-center gap-2 text-foreground">
+                          {s.name}
+                          <SlotBars slots={slotsTakenBy(s.slot)} bar="h-1 w-2.5" className="text-muted-foreground" />
+                        </span>
+                        <span className="text-muted-foreground">{s.value} ({share.toFixed(0)}%)</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-muted">
+                        <div className="h-full rounded-full bg-gold" style={{ width: `${share}%` }} />
+                      </div>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             </>
           )}
         </div>
@@ -146,12 +150,12 @@ export default function StatsPage({ bookings }: { bookings: Booking[] }) {
           <p className="text-sm font-body text-muted-foreground mb-4">كم منها محجوز وكم ما زال متاحاً، شهراً بشهر</p>
           <ChartFrame summary={weekendData.map(d => `${d.month}: ${d.booked} محجوز، ${d.free} متاح`)}>
           <BarChart allLabels format={shortMonth} data={weekendData.map(d => ({ label: d.month, segments: [
-              { value: d.booked, color: PRIMARY, title: `${d.booked} محجوز` },
+              { value: d.booked, color: GOLD, title: `${d.booked} محجوز` },
               { value: d.free, color: FREE, title: `${d.free} متاح` },
             ] }))} />
           </ChartFrame>
           <div className="flex justify-center gap-5 mt-3 font-body text-sm text-foreground">
-            <span className="flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm bg-primary" />محجوز</span>
+            <span className="flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm bg-gold" />محجوز</span>
             <span className="flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm bg-muted-foreground/30" />متاح</span>
           </div>
         </div>
@@ -163,7 +167,7 @@ export default function StatsPage({ bookings }: { bookings: Booking[] }) {
             <p className="text-sm font-body text-muted-foreground text-center py-10">لا توجد بيانات</p>
           ) : (
             <ChartFrame summary={typeData.map(d => `${d.type}: ${d.count}`)}>
-            <BarChart data={typeData.map(d => ({ label: d.type, segments: [{ value: d.count, color: PRIMARY, title: `${d.count} مناسبة` }] }))} />
+            <BarChart data={typeData.map(d => ({ label: d.type, segments: [{ value: d.count, color: GOLD, title: `${d.count} مناسبة` }] }))} />
             </ChartFrame>
           )}
         </div>
@@ -176,7 +180,7 @@ export default function StatsPage({ bookings }: { bookings: Booking[] }) {
           ) : (
             <ChartFrame summary={dayData.map(d => `${d.name}: ${d.count}`)}>
             <BarChart height={160} labelSize={12} allLabels data={dayData.map((d, i) => ({ label: d.name, segments: [
-              { value: d.count, color: i === 5 || i === 6 ? PRIMARY : DIM, title: `${d.count} حجز` },
+              { value: d.count, color: i === 5 || i === 6 ? GOLD : DIM, title: `${d.count} حجز` },
             ] }))} />
             </ChartFrame>
           )}

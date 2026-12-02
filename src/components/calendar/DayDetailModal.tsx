@@ -4,18 +4,14 @@ import { formatFullDate } from '@/lib/levantineMonths';
 import { X, Clock, User, Send } from 'lucide-react';
 import { format, isBefore, startOfDay } from 'date-fns';
 import { Button } from '@/components/ui/button';
-import { TIME_SLOT_LABELS } from '@/lib/data';
+import { TIME_SLOT_LABELS, normalizeSlot } from '@/lib/data';
+import { slotsTakenBy } from '@/lib/availability';
+import { HOLIDAY_BOX } from '@/lib/look';
+import SlotBars from '@/components/SlotBars';
 import EventCardDownload from '@/components/EventCardDownload';
 import AddToCalendar from '@/components/AddToCalendar';
-import type { IslamicDay, IslamicEventType } from '@/lib/islamicDates';
+import type { IslamicDay } from '@/lib/islamicDates';
 import type { Booking } from '@/types';
-
-const ISLAMIC_TYPE_STYLE: Record<IslamicEventType, string> = {
-  eid_fitr:     'bg-purple-50 dark:bg-purple-950/30 border-purple-200 dark:border-purple-800 text-purple-800 dark:text-purple-200',
-  eid_adha:     'bg-purple-50 dark:bg-purple-950/30 border-purple-200 dark:border-purple-800 text-purple-800 dark:text-purple-200',
-  arafah:       'bg-teal-50 dark:bg-teal-950/30 border-teal-200 dark:border-teal-800 text-teal-800 dark:text-teal-200',
-  ramadan_start:'bg-indigo-50 dark:bg-indigo-950/30 border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200',
-};
 
 export interface SelectedDay {
   day: Date;
@@ -68,7 +64,7 @@ export default function DayDetailModal({ day, bookings, dayOfWeek, islamicEvents
           {islamicEvents.map((ev, i) => (
             <div
               key={i}
-              className={`flex items-center gap-3 rounded-xl p-3 border ${ISLAMIC_TYPE_STYLE[ev.type]}`}
+              className={`flex items-center gap-3 rounded-xl p-3 border ${HOLIDAY_BOX}`}
             >
               <span className="text-xl leading-none">{ev.emoji}</span>
               <p className="font-body font-semibold text-sm leading-tight">{ev.label}</p>
@@ -78,7 +74,7 @@ export default function DayDetailModal({ day, bookings, dayOfWeek, islamicEvents
           {/* Bookings */}
           {bookings.length === 0 && islamicEvents.length === 0 ? (
             <div className="text-center py-8">
-              <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 rounded-full flex items-center justify-center mx-auto mb-3">
+              <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-3">
                 <span className="text-2xl">✓</span>
               </div>
               <p className="font-body text-muted-foreground">هذا اليوم متاح للحجز</p>
@@ -106,6 +102,7 @@ export default function DayDetailModal({ day, bookings, dayOfWeek, islamicEvents
                   <div className="flex items-center gap-2">
                     <Clock size={14} className="text-primary/70 shrink-0" />
                     <span>{TIME_SLOT_LABELS[booking.time_slot]}</span>
+                    <SlotBars slots={slotsTakenBy(normalizeSlot(booking.time_slot))} bar="h-1 w-3" />
                   </div>
                   <div className="flex items-center gap-2">
                     <User size={14} className="text-primary/70 shrink-0" />

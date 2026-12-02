@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, act } from '@testing-library/react';
-import { BarChart, PieChart } from './charts';
+import { BarChart } from './charts';
 
 const one = (label: string, value: number, color = 'red') => ({ label, segments: [{ value, color, title: `${value} x` }] });
 const bars = (c: HTMLElement) => [...c.querySelectorAll('[data-bar]')];
@@ -99,37 +99,6 @@ describe('BarChart', () => {
   });
 });
 
-describe('PieChart', () => {
-  it('draws one slice per item, in its colour, with its hover text', () => {
-    const { container } = render(<PieChart slices={[
-      { value: 1, color: 'red', title: 'one' }, { value: 3, color: 'blue', title: 'three' },
-    ]} />);
-    const paths = [...container.querySelectorAll('path')];
-    expect(paths.map(p => p.getAttribute('fill'))).toEqual(['red', 'blue']);
-    expect([...container.querySelectorAll('title')].map(t => t.textContent)).toEqual(['one', 'three']);
-  });
-
-  it('uses the large-arc flag only for a slice of more than half', () => {
-    const { container } = render(<PieChart slices={[{ value: 1, color: 'a', title: 'a' }, { value: 3, color: 'b', title: 'b' }]} />);
-    const [small, big] = [...container.querySelectorAll('path')].map(p => p.getAttribute('d')!);
-    expect(small).toMatch(/A\S+ \S+ 0 0 1/);
-    expect(big).toMatch(/A\S+ \S+ 0 1 1/);
-  });
-
-  it('draws a single slice as a full circle', () => {
-    const { container } = render(<PieChart slices={[{ value: 5, color: 'gold', title: 'all' }]} />);
-    expect(container.querySelector('path')).toBeNull();
-    expect(container.querySelector('circle')).toHaveAttribute('fill', 'gold');
-  });
-
-  it('has its centre in the middle of its box and fits the size asked for', () => {
-    const { container } = render(<PieChart slices={[{ value: 1, color: 'a', title: 'a' }, { value: 1, color: 'b', title: 'b' }]} size={200} />);
-    const svg = container.querySelector('svg')!;
-    expect(svg.getAttribute('viewBox')).toBe('-100 -100 200 200');
-    expect(svg.getAttribute('height')).toBe('200');
-  });
-});
-
 describe('BarChart geometry (a 320 x 200 chart: 28 left, 6 top and 26 bottom margin, so the bars stand on y 174)', () => {
   const path = (c: HTMLElement, i = 0, label?: string) => [...c.querySelectorAll(label ? `[data-bar="${label}"] path` : '[data-bar] path')][i]!.getAttribute('d');
 
@@ -204,29 +173,5 @@ describe('BarChart geometry (a 320 x 200 chart: 28 left, 6 top and 26 bottom mar
     expect(disconnect).not.toHaveBeenCalled();
     unmount();
     expect(disconnect).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('PieChart geometry (radius 75 in a 180 box)', () => {
-  it('starts at the top and goes clockwise, a quarter turn per quarter of the total', () => {
-    const { container } = render(<PieChart slices={[
-      { value: 1, color: 'a', title: 'a' }, { value: 1, color: 'b', title: 'b' }, { value: 2, color: 'c', title: 'c' },
-    ]} />);
-    expect([...container.querySelectorAll('path')].map(p => p.getAttribute('d'))).toEqual([
-      'M0 0L0 -75A75 75 0 0 1 75 0Z',
-      'M0 0L75 0A75 75 0 0 1 0 75Z',
-      'M0 0L0 75A75 75 0 0 1 0 -75Z',
-    ]);
-  });
-
-  it('shrinks the pie with its box', () => {
-    const { container } = render(<PieChart slices={[{ value: 1, color: 'a', title: 'a' }, { value: 3, color: 'b', title: 'b' }]} size={100} />);
-    expect(container.querySelector('path')!.getAttribute('d')).toBe('M0 0L0 -35A35 35 0 0 1 35 0Z');
-    expect(container.querySelector('path:nth-of-type(2)')!.getAttribute('d')).toBe('M0 0L35 0A35 35 0 1 1 0 -35Z');
-  });
-
-  it('sizes a full circle by the same radius', () => {
-    const { container } = render(<PieChart slices={[{ value: 9, color: 'a', title: 'a' }]} />);
-    expect(container.querySelector('circle')!.getAttribute('r')).toBe('75');
   });
 });

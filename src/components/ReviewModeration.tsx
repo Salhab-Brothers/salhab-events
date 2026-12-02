@@ -1,4 +1,5 @@
 // Stryker disable StringLiteral: the strings here are CSS classes and wording, which the screenshot and browser tests cover
+import { REQUEST_STATUS } from '@/lib/look';
 import { useEffect, useState, useCallback } from 'react';
 import { Check, Trash2, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -49,7 +50,7 @@ export default function ReviewModeration() {
               <span className="font-body font-semibold text-sm">{r.reviewer_name}</span>
               <span className="flex items-center gap-0.5 text-amber-500 text-xs"><Star size={11} className="fill-amber-400" />{r.rating}</span>
               {!r.approved && (
-                <span className="text-xs bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 px-2 py-0.5 rounded-full">بانتظار المراجعة</span>
+                <span className={REQUEST_STATUS.pending}>بانتظار المراجعة</span>
               )}
             </div>
             {r.event_name && <p className="text-xs text-muted-foreground font-body">{r.event_name}</p>}

@@ -109,11 +109,10 @@ describe('PageNotFound', () => {
 });
 
 describe('IslamicDateWarning colours', () => {
-  it.each([['2026-02-17', 'bg-indigo-50'], ['2026-05-26', 'bg-teal-50'], ['2026-03-19', 'bg-purple-50'], ['2026-05-27', 'bg-purple-50']])(
-    'uses its own colour on %s', (date, cls) => {
-      const { container } = render(<IslamicDateWarning dateStr={date} />);
-      expect(container.firstElementChild!.className).toContain(cls);
-    });
+  it.each(['2026-02-17', '2026-05-26', '2026-03-19', '2026-05-27'])('uses the one holiday colour on %s, whichever holiday it is', (date) => {
+    const { container } = render(<IslamicDateWarning dateStr={date} />);
+    expect(container.firstElementChild!.className).toContain('bg-violet-50');
+  });
 });
 
 describe('ConflictDialog dates', () => {
@@ -122,7 +121,7 @@ describe('ConflictDialog dates', () => {
       makeBooking({ event_name: 'زفاف أ', date: '2026-05-01', time_slot: 'wedding' }),
       makeBooking({ id: 'b2', event_name: 'غداء ب', date: '', time_slot: 'lunch' }),
     ]} onOverride={vi.fn()} onCancel={vi.fn()} />);
-    const rows = [...document.querySelectorAll('.bg-orange-50')];
+    const rows = [...document.querySelectorAll('.bg-amber-50')];
     expect(rows[0]!.querySelectorAll('span')[0]!.textContent).toMatch(/2026/);
     expect(rows[1]!.querySelectorAll('span')[0]!.textContent).toBe('');
   });
@@ -152,3 +151,22 @@ describe('SlotPicker', () => {
     expect(buttons.map(b => b.className.includes('bg-primary'))).toEqual([false, true, false, false]);
   });
 });
+
+describe('SummaryBar colours', () => {
+  it('keeps the tiles quiet and gives only the next event the brand tint', () => {
+    const { container } = render(<SummaryBar bookings={[makeBooking({ date: '2099-06-20', event_name: 'قادم' })]} />);
+    const tiles = [...container.firstElementChild!.children] as HTMLElement[];
+    expect(tiles.map(t => t.className.includes('bg-primary/10'))).toEqual([false, false, true]);
+    expect(tiles.map(t => t.className.includes('bg-card'))).toEqual([true, true, false]);
+    expect(tiles.every(t => !/amber|blue|emerald/.test(t.className))).toBe(true);
+  });
+});
+
+describe('ConflictDialog colours', () => {
+  it('uses the gold of "taken" for the clash, not a colour of its own', () => {
+    const { container } = render(<ConflictDialog conflicts={[makeBooking({ event_name: 'أ' })]} onOverride={vi.fn()} onCancel={vi.fn()} />);
+    expect(container.innerHTML).toContain('bg-amber-700');
+    expect(container.innerHTML).not.toMatch(/orange/);
+  });
+});
+

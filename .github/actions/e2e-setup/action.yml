@@ -13,6 +13,15 @@ runs:
         cache: npm
     - run: npm ci
       shell: bash
+    # The browser's system packages come from the Ubuntu mirror, which sometimes crawls (about 60 packages in
+    # 8 minutes on 2026-12-02). The downloaded .deb files are kept between runs, so a slow mirror can only
+    # slow the first run for a given Playwright version and browser.
+    - name: Restore the downloaded system packages
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/apt-debs
+        key: apt-debs-${{ inputs.browsers }}-${{ hashFiles('package-lock.json') }}
+        restore-keys: apt-debs-${{ inputs.browsers }}-
     # The backend (image downloads) and the browser (system packages) are independent, so they
     # start together. Both are retried because a registry or mirror hiccup would otherwise fail
     # the whole run for no reason in the code.
@@ -30,18 +39,23 @@ runs:
           done
           return 1
         }
-        # The system packages come from the Ubuntu mirror, which now and then crawls (one run sat on it for
-        # the whole 15 minutes the job is allowed). A normal install takes under a minute, so give each try
-        # 3 minutes and try again: packages already downloaded are kept, so a retry carries on where it was.
+        # Packages from an earlier run go back where apt looks for them, so they are not downloaded again.
+        sudo mkdir -p /var/cache/apt/archives
+        sudo cp -n ~/apt-debs/*.deb /var/cache/apt/archives/ 2>/dev/null || true
+        # A try that times out stops npx but not the apt-get it started, which carries on and keeps the dpkg
+        # lock. apt can wait for that lock, so the next try waits for the earlier apt-get to finish (and then
+        # finds the packages installed) instead of failing on it.
+        echo 'DPkg::Lock::Timeout "900";' | sudo tee /etc/apt/apt.conf.d/99wait-for-lock > /dev/null
+        # A normal install takes under a minute. On a slow mirror it can take 10 to 15 minutes but it does
+        # progress, so the first try gets a long limit instead of being cut short and retried in slices.
         install_browser() {
-          for attempt in 1 2 3; do
-            timeout 3m npx playwright install --with-deps $BROWSERS && return 0
-            echo "browser install failed or timed out (attempt $attempt)"
-          done
-          return 1
+          timeout 12m npx playwright install --with-deps $BROWSERS && return 0
+          echo "browser install failed or timed out, trying once more"
+          timeout 10m npx playwright install --with-deps $BROWSERS
         }
         start_backend > backend.log 2>&1 &
         backend=$!
         install_browser
+        mkdir -p ~/apt-debs && cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
         wait "$backend" || { cat backend.log; exit 1; }
         tail -n 5 backend.log

@@ -1,0 +1,32 @@
+// The few colours that carry meaning, so that the same thing looks the same on every page.
+//   gold    booked (soft gold partly booked, solid gold full)
+//   teal    the brand, and what needs a decision, and success
+//   red     cancelled, rejected, delete and errors only
+//   violet  an Islamic holiday (the moon or the mosque says which one)
+//   neutral everything else, including a free day and a confirmed booking
+// The time of day is never a colour: it is a word plus three small bars (see SlotBars).
+import type { BookingStatus, RequestStatus } from '@/types';
+
+export const CHIP = 'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-body';
+
+export const SLOT_CHIP = `${CHIP} border-border bg-muted/40 text-foreground/80`;
+export const DIWAN_CHIP = `${CHIP} border-primary/30 bg-primary/10 text-primary`;
+
+export const BOOKING_STATUS: Record<BookingStatus, string> = {
+  confirmed: `${CHIP} border-border text-muted-foreground`,
+  pending: `${CHIP} border-dashed border-primary/60 text-primary`,
+  cancelled: `${CHIP} border-destructive/40 text-destructive`,
+};
+
+export const REQUEST_STATUS: Record<RequestStatus, string> = {
+  pending: `${CHIP} border-primary/30 bg-primary/10 text-primary`,
+  approved: `${CHIP} border-border text-muted-foreground`,
+  rejected: `${CHIP} border-destructive/40 text-destructive`,
+};
+
+/** A message that says something went well. */
+export const SUCCESS_BOX = 'rounded-xl border border-primary/30 bg-primary/10 text-primary';
+
+/** An Islamic holiday: the ring around a calendar day, and the box that names it. */
+export const HOLIDAY_RING = 'ring-2 ring-violet-400 dark:ring-violet-500';
+export const HOLIDAY_BOX = 'border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-800 dark:bg-violet-950/30 dark:text-violet-200';

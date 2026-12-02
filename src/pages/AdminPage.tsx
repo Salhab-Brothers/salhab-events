@@ -5,7 +5,10 @@ import { formatFullDateStr } from '@/lib/levantineMonths';
 import { Check, X, MessageCircle, Trash2, Pencil, CalendarDays, Phone, User, Clock, Inbox, LogOut, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { entities } from '@/api/api';
-import { TIME_SLOT_LABELS, slotsClash } from '@/lib/data';
+import { TIME_SLOT_LABELS, slotsClash, normalizeSlot } from '@/lib/data';
+import { slotsTakenBy } from '@/lib/availability';
+import { SLOT_CHIP, DIWAN_CHIP, REQUEST_STATUS } from '@/lib/look';
+import SlotBars from '@/components/SlotBars';
 import { bookingsToCsv } from '@/lib/csv';
 import { replyLink } from '@/lib/whatsapp';
 import type { Booking, BookingRequest, RequestStatus } from '@/types';
@@ -15,10 +18,10 @@ import ReviewModeration from '@/components/ReviewModeration';
 import DownloadEventsImage from '@/components/DownloadEventsImage';
 import EventCardDownload from '@/components/EventCardDownload';
 
-const REQ_STATUS: Record<RequestStatus, { label: string; cls: string }> = {
-  pending: { label: 'بانتظار المراجعة', cls: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300' },
-  approved: { label: 'مقبول', cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300' },
-  rejected: { label: 'مرفوض', cls: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' },
+const REQ_STATUS_LABEL: Record<RequestStatus, string> = {
+  pending: 'بانتظار المراجعة',
+  approved: 'مقبول',
+  rejected: 'مرفوض',
 };
 
 type Tab = 'requests' | 'bookings' | 'add-booking' | 'reviews' | 'download';
@@ -150,8 +153,8 @@ export default function AdminPage({ bookings, requests, onRefresh, onEditBooking
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-heading font-bold text-base text-foreground">{req.event_name}</h3>
-                    <span className={`text-xs px-2 py-0.5 rounded-full font-body ${REQ_STATUS[req.status].cls}`}>
-                      {REQ_STATUS[req.status].label}
+                    <span className={REQUEST_STATUS[req.status]}>
+                      {REQ_STATUS_LABEL[req.status]}
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-body text-muted-foreground">
@@ -250,14 +253,11 @@ export default function AdminPage({ bookings, requests, onRefresh, onEditBooking
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 mb-1.5">
                     <h3 className="font-heading font-bold text-base text-foreground">{booking.event_name}</h3>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-body border border-primary/20">
+                    <span className={SLOT_CHIP}>
                       {TIME_SLOT_LABELS[booking.time_slot]}
+                      <SlotBars slots={slotsTakenBy(normalizeSlot(booking.time_slot))} bar="h-1 w-2.5" />
                     </span>
-                    {booking.book_diwan && (
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300 font-body border border-emerald-200 dark:border-emerald-700">
-                        🏛️ الديوان
-                      </span>
-                    )}
+                    {booking.book_diwan && <span className={DIWAN_CHIP}>الديوان</span>}
                   </div>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-body text-muted-foreground">
                     <span>{formatFullDateStr(booking.date)}</span>

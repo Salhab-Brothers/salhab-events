@@ -50,11 +50,11 @@ describe('DayCell', () => {
 
   it('decorates Islamic dates, but not when it is today', () => {
     const { rerender } = render(<DayCell {...cellProps} day={new Date(2026, 4, 26)} dateStr="2026-05-26" />);
-    expect(screen.getByRole('button').className).toContain('ring-teal-400');
+    expect(screen.getByRole('button').className).toContain('ring-violet-400');
     expect(screen.getByRole('button')).toHaveTextContent('🕌');
     expect(screen.getByRole('button')).toHaveAttribute('title', 'يوم عرفة');
     rerender(<DayCell {...cellProps} day={new Date(2026, 4, 26)} dateStr="2026-05-26" isToday />);
-    expect(screen.getByRole('button').className).not.toContain('ring-teal-400');
+    expect(screen.getByRole('button').className).not.toContain('ring-violet-400');
   });
 
   it('calls onClick', async () => {
@@ -198,6 +198,14 @@ describe('DayDetailModal', () => {
     render(<DayDetailModal {...base} islamicEvents={getIslamicEvents('2026-05-26')} bookings={[makeBooking({ id: 'h1', event_name: 'زفاف عرفة' })]} />);
     expect(screen.getByText('زفاف عرفة')).toBeInTheDocument();
     expect(screen.queryByText('لا توجد حجوزات في هذا اليوم')).toBeNull();
+  });
+
+  it('shows the time of a booking with the three bars, and a free day with the brand colour', () => {
+    const { unmount } = render(<DayDetailModal {...base} bookings={[makeBooking({ id: 'q', time_slot: 'afternoon' })]} />);
+    expect([...document.querySelectorAll('[data-slot]')].map(b => b.getAttribute('data-open'))).toEqual(['true', 'false', 'true']);
+    unmount();
+    render(<DayDetailModal {...base} />);
+    expect(screen.getByText('✓').parentElement!.className).toContain('bg-primary/10');
   });
 
   it('lists bookings without private fields', () => {
@@ -425,14 +433,15 @@ describe('CalendarGrid details', () => {
     expect(within(june('24')).getByTitle('تعارض في الحجز')).toBeInTheDocument();
   });
 
-  it('explains the three states, the small bars and the holiday rings in the legend', () => {
+  it('explains the three states, the small bars and the holiday ring in the legend', () => {
     const { container } = render(<CalendarGrid bookings={[]} />);
     const legend = container.firstElementChild!.firstElementChild!.firstElementChild!;
-    expect(legend.querySelectorAll('span.w-4')).toHaveLength(6);   // three states and three holiday rings, each with its swatch
-    for (const label of ['متاح', 'محجوز جزئياً', 'اليوم كاملاً', 'الأشرطة الصغيرة: ظهراً، عصراً، مساءً', 'رمضان (تقريبي)', 'عيد الفطر / الأضحى', 'يوم عرفة']) {
+    expect(legend.querySelectorAll('span.w-4')).toHaveLength(4);   // three states and one holiday ring, each with its swatch
+    for (const label of ['متاح', 'محجوز جزئياً', 'اليوم كاملاً', 'الأشرطة الصغيرة: ظهراً، عصراً، مساءً', 'مناسبة إسلامية', 'رمضان والعيدان', 'يوم عرفة']) {
       expect(legend.textContent).toContain(label);
     }
-    expect(legend.querySelectorAll('span.w-2\\.5')).toHaveLength(3);   // the example bars: one taken, two open
+    expect([...legend.querySelectorAll('[data-slot]')].map(b => b.getAttribute('data-open'))).toEqual(['false', 'true', 'true']);   // the example bars
+    expect(legend.querySelector('.ring-violet-400')).not.toBeNull();
   });
 
   it('writes the weekday names out in full for screen readers and short above the cells', () => {

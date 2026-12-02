@@ -98,31 +98,3 @@ export function BarChart({ data, height = 200, labelSize = 13, allLabels = false
     </div>
   );
 }
-
-export interface Slice { value: number; color: string; title: string }
-
-/** A pie chart, centred in the box and never wider than it. */
-export function PieChart({ slices, size = 180 }: { slices: Slice[]; size?: number }) {
-  const total = slices.reduce((s, x) => s + x.value, 0);
-  const r = size / 2 - 15;
-  const point = (turn: number): [number, number] => [n(r * Math.sin(turn * 2 * Math.PI)), n(-r * Math.cos(turn * 2 * Math.PI))];
-  let done = 0;
-  return (
-    <svg viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`} width="100%" height={size} role="presentation">
-      {slices.length === 1 && slices[0] ? (
-        <circle r={r} fill={slices[0].color}><title>{slices[0].title}</title></circle>
-      ) : slices.map((s, i) => {
-        const from = done / total;
-        done += s.value;
-        const to = done / total;
-        const [x1, y1] = point(from);
-        const [x2, y2] = point(to);
-        return (
-          <path key={i} d={`M0 0L${x1} ${y1}A${r} ${r} 0 ${to - from > 0.5 ? 1 : 0} 1 ${x2} ${y2}Z`} fill={s.color}>
-            <title>{s.title}</title>
-          </path>
-        );
-      })}
-    </svg>
-  );
-}

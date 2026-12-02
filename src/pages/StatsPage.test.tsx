@@ -62,19 +62,13 @@ describe('StatsPage', () => {
       makeBooking({ id: '3', time_slot: 'lunch' }),
     ]} />);
     expect(card('الوقت الأكثر حجزاً')).toHaveTextContent('حفل زفاف مساءاً');
-    // legend with percentages: 67% wedding, 33% lunch
-    expect(screen.getByText('67%')).toBeInTheDocument();
-    expect(screen.getByText('33%')).toBeInTheDocument();
+    // one row per slot with its count and share: 2 (67%) wedding, 1 (33%) lunch
+    expect(screen.getByText('2 (67%)')).toBeInTheDocument();
+    expect(screen.getByText('1 (33%)')).toBeInTheDocument();
   });
 
-  it('draws one pie cell per slot and one bar cell per weekday', () => {
-    render(<StatsPage bookings={[
-      makeBooking({ id: '1', time_slot: 'lunch' }),
-      makeBooking({ id: '2', time_slot: 'afternoon' }),
-    ]} />);
-    const pie = document.querySelector('svg[role="presentation"][viewBox]')!;
-    expect(pie.querySelectorAll('path')).toHaveLength(2);                        // one slice per slot in use
-    expect(document.querySelectorAll('[data-bar="الأحد"]')).toHaveLength(1);    // and a bar position for every weekday
+  it('draws a bar position for every weekday', () => {
+    render(<StatsPage bookings={[makeBooking({ id: '1', time_slot: 'lunch' })]} />);
     expect(['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'].every(d => bar(d))).toBe(true);
   });
 
@@ -129,19 +123,29 @@ describe('StatsPage', () => {
     expect(titles.some(t => /^حزيران: \d+ متاح$/.test(t ?? ''))).toBe(true);
   });
 
-  it('gives every slot in the legend its own colour', () => {
+  const slotRows = () => [...document.querySelectorAll<HTMLElement>('li')].filter(li => li.querySelector('[data-slot]'));
+
+  it('shows each slot in use as a row with its name, the same small bars as the calendar, its count and a gold bar for its share', () => {
     render(<StatsPage bookings={[
-      makeBooking({ id: '1', time_slot: 'lunch' }), makeBooking({ id: '2', time_slot: 'afternoon' }),
-      makeBooking({ id: '3', time_slot: 'wedding' }), makeBooking({ id: '4', time_slot: 'full' }),
+      makeBooking({ id: '1', time_slot: 'lunch' }), makeBooking({ id: '2', time_slot: 'lunch' }), makeBooking({ id: '3', time_slot: 'lunch' }),
+      makeBooking({ id: '4', time_slot: 'afternoon' }), makeBooking({ id: '5', time_slot: 'wedding' }), makeBooking({ id: '6', time_slot: 'full' }),
     ]} />);
-    const dots = [...document.querySelectorAll<HTMLElement>('span.inline-block.w-3')].map(s => s.style.background).filter(Boolean);   // the other legend colours its dots with classes
-    expect(dots).toHaveLength(4);
-    expect(new Set(dots).size).toBe(4);
-    const rows = [...document.querySelectorAll<HTMLElement>('span.inline-block.w-3')].filter(s => s.style.background).map(s => s.parentElement!.textContent);
-    expect(rows.map(r => r?.replace(/\d+%/, '').trim()).sort()).toEqual(['اليوم كاملاً', 'حفل زفاف مساءاً', 'خطبة / طلبة عصراً', 'غداء ظهراً'].sort());
+    const rows = slotRows();
+    expect(rows.map(r => r.querySelector('span')!.textContent)).toEqual(['غداء ظهراً', 'خطبة / طلبة عصراً', 'حفل زفاف مساءاً', 'اليوم كاملاً']);
+    expect(rows.map(r => [...r.querySelectorAll('[data-slot]')].map(b => b.getAttribute('data-open')))).toEqual([
+      ['false', 'true', 'true'], ['true', 'false', 'true'], ['true', 'true', 'false'], ['false', 'false', 'false'],
+    ]);
+    expect(rows.map(r => r.querySelector<HTMLElement>('.bg-gold')!.style.width)).toEqual(['50%', '16.6667%', '16.6667%', '16.6667%']);
+    expect(rows[0]!.textContent).toContain('3 (50%)');
   });
 
-  it('draws no list for the pie, which the legend already describes', () => {
+  it('tells the slots apart by name and bars, not by a colour of their own', () => {
+    render(<StatsPage bookings={[makeBooking({ id: '1', time_slot: 'lunch' }), makeBooking({ id: '2', time_slot: 'wedding' })]} />);
+    expect(slotRows().every(r => !r.querySelector('[style*="background"]'))).toBe(true);   // no per-slot colour dot
+    expect(new Set(slotRows().map(r => r.querySelector('.bg-gold')!.className)).size).toBe(1);   // every row has the same gold
+  });
+
+  it('describes each of the four bar charts for screen readers; the slot rows are plain text already', () => {
     render(<StatsPage bookings={[makeBooking({ id: '1' })]} />);
     expect(document.querySelectorAll('ul.sr-only').length).toBe(4);
   });

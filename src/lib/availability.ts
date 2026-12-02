@@ -45,3 +45,7 @@ export const dayState = (slots: DaySlot[]): DayState => {
   return open === slots.length ? 'free' : open === 0 ? 'full' : 'partial';
 };
 
+/** The three slots as one booking of this kind takes them (a whole-day booking takes all three). */
+export const slotsTakenBy = (slot: CanonicalSlot): DaySlot[] =>
+  BOOKABLE_SLOTS.filter(s => s.value !== 'full').map(s => ({ ...s, open: slot !== 'full' && slot !== s.value }));
+

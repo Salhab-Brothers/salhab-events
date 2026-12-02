@@ -1,4 +1,5 @@
 // Stryker disable StringLiteral: the strings here are CSS classes and wording, which the screenshot and browser tests cover
+import { SUCCESS_BOX } from '@/lib/look';
 import { useState, type FormEvent } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Star, Send, MessageSquare } from 'lucide-react';
@@ -133,8 +134,8 @@ export default function ReviewsPage() {
           أضف تقييمك
         </h2>
         {submitted && (
-          <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl p-3 mb-4">
-            <p className="text-sm font-body font-medium text-emerald-700 dark:text-emerald-300">✓ شكراً! تم إرسال تقييمك وسيظهر بعد مراجعة الإدارة</p>
+          <div className={`p-3 mb-4 ${SUCCESS_BOX}`}>
+            <p className="text-sm font-body font-medium">✓ شكراً! تم إرسال تقييمك وسيظهر بعد مراجعة الإدارة</p>
           </div>
         )}
         <form onSubmit={handleSubmit} className="space-y-4">

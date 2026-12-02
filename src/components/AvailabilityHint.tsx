@@ -27,7 +27,7 @@ export default function AvailabilityHint({ bookings, date, slot, today, onPick }
     );
   }
   if (isSlotFree(bookings, date, slot)) {
-    return <p role="status" className="font-body text-sm text-emerald-700 dark:text-emerald-400">✓ هذا الموعد متاح</p>;
+    return <p role="status" className="font-body text-sm text-primary">✓ هذا الموعد متاح</p>;
   }
   const slots = freeSlots(bookings, date);
   const days = slots.length ? [] : nextFreeDays(bookings, date, 3);

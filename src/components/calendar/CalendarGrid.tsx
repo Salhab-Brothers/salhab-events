@@ -9,6 +9,8 @@ import DayCell from './DayCell';
 import DayDetailModal, { type SelectedDay } from './DayDetailModal';
 import { normalizeSlot } from '@/lib/data';
 import { daySlots } from '@/lib/availability';
+import { HOLIDAY_RING } from '@/lib/look';
+import SlotBars from '@/components/SlotBars';
 import type { Booking } from '@/types';
 import { getIslamicEvents } from '@/lib/islamicDates';
 
@@ -97,24 +99,14 @@ export default function CalendarGrid({ bookings }: { bookings: Booking[] }) {
             </div>
           ))}
           <div className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="flex gap-0.5 text-amber-900 dark:text-amber-200">
-              <span className="h-[3px] w-2.5 rounded-full bg-current" />
-              <span className="h-[3px] w-2.5 rounded-full bg-current opacity-25" />
-              <span className="h-[3px] w-2.5 rounded-full bg-current opacity-25" />
-            </span>
+            <SlotBars className="text-amber-900 dark:text-amber-200" slots={[{ value: 'lunch', label: '', open: false }, { value: 'afternoon', label: '', open: true }, { value: 'wedding', label: '', open: true }]} />
             <span className="text-muted-foreground">الأشرطة الصغيرة: ظهراً، عصراً، مساءً (الداكن محجوز)</span>
           </div>
           <div className="hidden sm:block w-full border-t border-border/30" />
-          {[
-            { label: 'رمضان (تقريبي)', emoji: '🌙', ring: 'ring-2 ring-indigo-400' },
-            { label: 'عيد الفطر / الأضحى', emoji: '🌙', ring: 'ring-2 ring-purple-400' },
-            { label: 'يوم عرفة', emoji: '🕌', ring: 'ring-2 ring-teal-400' },
-          ].map(({ label, emoji, ring }) => (
-            <div key={label} className="flex items-center gap-1.5">
-              <span className={`w-4 h-4 rounded bg-background border border-border ${ring}`} />
-              <span className="text-muted-foreground">{emoji} {label}</span>
-            </div>
-          ))}
+          <div className="flex items-center gap-1.5">
+            <span className={`w-4 h-4 rounded bg-background border border-border ${HOLIDAY_RING}`} />
+            <span className="text-muted-foreground">مناسبة إسلامية: 🌙 رمضان والعيدان، 🕌 يوم عرفة</span>
+          </div>
         </div>
       </div>
 

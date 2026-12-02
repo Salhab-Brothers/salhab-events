@@ -137,7 +137,7 @@ jobs:
         run: npx supabase db push --skip-vault --yes --remote="$SUPABASE_DB_URL"
       - name: Deploy the submit function (JWT check off, the public forms call it without a login)
         run: npx supabase functions deploy submit --no-verify-jwt --use-api --yes --remote="$PROJECT_REF"
-      - name: Deploy the calendar function (public too: calendar apps send no login)
+      - name: Deploy the calendar function (public too, calendar apps send no login)
         run: npx supabase functions deploy calendar --no-verify-jwt --use-api --yes --remote="$PROJECT_REF"
       # A calendar file with no key must come back; 401 would mean the JWT check is still on, 500 that the
       # function found no key to read with, 502 that the database could not be read.

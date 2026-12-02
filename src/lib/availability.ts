@@ -29,3 +29,19 @@ export function nextFreeWeekend(bookings: Booking[], today: Date): string | null
   if ([5, 6].includes(getDay(today)) && onDay(bookings, iso(today)).length === 0) return iso(today);
   return nextFreeDays(bookings, today, 1, true)[0] ?? null;
 }
+
+export interface DaySlot { value: CanonicalSlot; label: string; open: boolean }
+export type DayState = 'free' | 'partial' | 'full';
+
+/** The three time-of-day slots of a day, in order, each open or taken (the whole-day option is all three together). */
+export const daySlots = (bookings: Booking[], date: string): DaySlot[] => {
+  const open = freeSlots(bookings, date).map(s => s.value);
+  return BOOKABLE_SLOTS.filter(s => s.value !== 'full').map(s => ({ ...s, open: open.includes(s.value) }));
+};
+
+/** Nothing taken, something taken, or every slot taken. */
+export const dayState = (slots: DaySlot[]): DayState => {
+  const open = slots.filter(s => s.open).length;
+  return open === slots.length ? 'free' : open === 0 ? 'full' : 'partial';
+};
+

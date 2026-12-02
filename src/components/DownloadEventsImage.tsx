@@ -160,7 +160,7 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
           )}
           <Button onClick={handleDownload} disabled={loading || upcoming.length === 0} className="gap-2 font-body">
             <Download size={16} />
-            {loading ? 'جارٍ التحميل...' : '📥 تحميل الصورة'}
+            {loading ? 'جارٍ التحميل...' : 'تحميل الصورة'}
           </Button>
         </div>
       </div>

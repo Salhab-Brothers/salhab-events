@@ -41,6 +41,10 @@ Free projects pause after about a week of inactivity. `.github/workflows/keepali
 
 The calendar page has a button that adds the hall's events to a phone's own calendar and keeps them up to date. It points at `supabase/functions/calendar`, a public function that answers with an `.ics` file: the title, the time of day and the hall for each booking that is not cancelled, from 90 days back. It reads only the public columns, with the publishable key the platform gives every function (`SUPABASE_PUBLISHABLE_KEYS`, or the legacy `SUPABASE_ANON_KEY`), so a phone number, a name or a note can never reach it. Phones check it every few hours (the file asks for 6, the response may be cached for 15 minutes). The deploy workflow deploys it with `--no-verify-jwt` (calendar apps send no login) and fetches it once after each deploy. Locally it is served by `supabase start` at `<API URL>/functions/v1/calendar`.
 
+## Watchdog
+
+`.github/workflows/watchdog.yml` runs every day and fails if the site stops serving its script, the database or the `submit` function stop answering, or the newest backup in the bucket is more than 5 days old (backups run Sunday and Wednesday). A failed run is the alert: GitHub emails it to whoever last changed the schedule, and you can also see it in the Actions tab. It uses the same secrets as the keepalive and the backups, and it also keeps the Supabase project awake. Run it by hand from the Actions tab after changing a secret.
+
 ## Captcha on the public forms (optional)
 
 Booking requests and reviews are protected by a hidden field and review moderation. For stronger protection, turn on Cloudflare Turnstile (free):

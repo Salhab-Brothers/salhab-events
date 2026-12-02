@@ -37,6 +37,10 @@ Access is enforced by row-level security in the database, not by the UI. Passwor
 
 Free projects pause after about a week of inactivity. `.github/workflows/keepalive.yml` pings the API twice a week. Add two repository secrets (Settings, Secrets and variables, Actions): `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. GitHub disables scheduled workflows after 60 days without repo activity, so re-enable it from the Actions tab if that happens. Free projects have no automatic backups: export the tables (Table Editor, Export to CSV) from time to time.
 
+## Watchdog
+
+`.github/workflows/watchdog.yml` runs every day and fails if the site stops serving its script, the database or the `submit` function stop answering, or the newest backup in the bucket is more than 5 days old (backups run Sunday and Wednesday). A failed run is the alert: GitHub emails it to whoever last changed the schedule, and you can also see it in the Actions tab. It uses the same secrets as the keepalive and the backups, and it also keeps the Supabase project awake. Run it by hand from the Actions tab after changing a secret.
+
 ## Captcha on the public forms (optional)
 
 Booking requests and reviews are protected by a hidden field and review moderation. For stronger protection, turn on Cloudflare Turnstile (free):

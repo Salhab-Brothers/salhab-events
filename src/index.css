@@ -112,3 +112,11 @@
     color: hsl(var(--booked-full));
   }
 }
+/* Pages and dialogs fade in, but for people who asked their device for less motion they simply appear. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-in,
+  .animate-out {
+    animation: none !important;
+  }
+}

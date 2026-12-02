@@ -62,6 +62,42 @@ describe('DayCell', () => {
   });
 });
 
+describe('DayCell names', () => {
+  const name = () => screen.getByRole('button').getAttribute('aria-label');
+  const DATE = 'الثلاثاء، 9 حزيران، 6 / 2026';
+
+  it.each([
+    ['free', 'متاح'], ['daytime', 'محجوز ظهراً أو عصراً'], ['wedding', 'محجوز مساءً'],
+    ['mixed', 'محجوز ظهراً ومساءً'], ['full', 'محجوز اليوم كاملاً'],
+  ] as [SlotStatus, string][])('says in words that a %s day is "%s", not only in colour', (status, words) => {
+    render(<DayCell {...cellProps} status={status} onClick={vi.fn()} />);
+    expect(name()).toBe(`${DATE}، ${words}`);
+  });
+
+  it('says only which day it is, and is not a button to press, once the day has passed', () => {
+    render(<DayCell {...cellProps} status="full" />);
+    expect(name()).toBe(DATE);
+    expect(screen.getByRole('button')).toBeDisabled();
+  });
+
+  it('can be pressed while it can be opened', () => {
+    render(<DayCell {...cellProps} onClick={vi.fn()} />);
+    expect(screen.getByRole('button')).toBeEnabled();
+  });
+
+  it('adds today, a clash and a holiday to the name, in that order', () => {
+    render(<DayCell {...cellProps} dateStr="2026-05-26" day={new Date(2026, 4, 26)} status="wedding" isToday hasConflict onClick={vi.fn()} />);
+    expect(name()).toBe('الثلاثاء، 26 أيار، 5 / 2026، اليوم، محجوز مساءً، تعارض في الحجز، يوم عرفة');
+  });
+
+  it('keeps the day number as the visible text, and hides the dot, the clash sign and the holiday emoji from screen readers', () => {
+    render(<DayCell {...cellProps} dateStr="2026-05-26" day={new Date(2026, 4, 26)} hasBooking hasConflict onClick={vi.fn()} />);
+    const button = screen.getByRole('button');
+    expect(button.querySelector('span')!.textContent).toBe('26');
+    expect([...button.querySelectorAll('span[aria-hidden="true"]')]).toHaveLength(3);
+  });
+});
+
 describe('DayDetailModal', () => {
   const base = { day: new Date(2026, 5, 19), dayOfWeek: 5, bookings: [], islamicEvents: [], onClose: vi.fn() };
 

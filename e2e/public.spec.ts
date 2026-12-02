@@ -28,7 +28,9 @@ test('booking request goes through the captcha and is stored as pending', async 
   await expect(send).toBeEnabled({ timeout: 30_000 });       // test key auto-passes
   await send.click();
 
-  await expect(page.getByText('تم إرسال طلبك بنجاح')).toBeVisible();
+  // The function checks the captcha with Cloudflare before it stores anything, which can take a while on a
+  // busy runner (one run took longer than the default 5 seconds, and its late insert landed in the retry).
+  await expect(page.getByText('تم إرسال طلبك بنجاح')).toBeVisible({ timeout: 30_000 });
   const { data } = await service.from('booking_requests').select('*');
   expect(data).toHaveLength(1);
   expect(data![0]).toMatchObject({ first_name: 'خالد', status: 'pending', event_name: 'تجمع' });
@@ -44,7 +46,7 @@ test('review waits for approval and is hidden from the public list', async ({ pa
   await expect(send).toBeEnabled({ timeout: 30_000 });
   await send.click();
 
-  await expect(page.getByText(/شكراً/)).toBeVisible();
+  await expect(page.getByText(/شكراً/)).toBeVisible({ timeout: 30_000 });   // same wait as the request form above
   const { data } = await service.from('reviews').select('*');
   expect(data).toHaveLength(1);
   expect(data![0]).toMatchObject({ reviewer_name: 'سارة', rating: 5, approved: false });

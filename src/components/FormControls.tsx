@@ -15,7 +15,7 @@ export function SlotPicker({ value, onChange, labelId }: {
           type="button"
           aria-pressed={value === s.value}
           onClick={() => onChange(s.value)}
-          className={`min-h-11 rounded-lg border px-1 py-2 text-xs font-body font-medium leading-tight transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9
+          className={`min-h-11 rounded-lg border px-1 py-2 text-xs font-body font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9
             ${value === s.value
               ? 'bg-primary text-primary-foreground border-primary'
               : 'border-border text-muted-foreground hover:border-primary/50 hover:text-foreground'

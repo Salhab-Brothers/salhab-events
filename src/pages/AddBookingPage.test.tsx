@@ -96,10 +96,10 @@ describe('AddBookingPage: conflicts', () => {
     const { container, onBookingAdded } = setup({ bookings: [existing({})] });
     await fill(container);
     await submit();
-    expect(await screen.findByText('⚠️ تعارض في الحجز')).toBeInTheDocument();
+    expect(await screen.findByText('تعارض في الحجز')).toBeInTheDocument();
     expect(screen.getByText('موجود')).toBeInTheDocument();
     await userEvent.click(screen.getByText('إلغاء'));
-    expect(screen.queryByText('⚠️ تعارض في الحجز')).toBeNull();
+    expect(screen.queryByText('تعارض في الحجز')).toBeNull();
     expect(Booking.create).not.toHaveBeenCalled();
     expect(onBookingAdded).not.toHaveBeenCalled();
   });
@@ -117,7 +117,7 @@ describe('AddBookingPage: conflicts', () => {
     const { container } = setup({ bookings: [existing({ time_slot: 'full' })] });
     await fill(container);
     await submit();
-    expect(await screen.findByText('⚠️ تعارض في الحجز')).toBeInTheDocument();
+    expect(await screen.findByText('تعارض في الحجز')).toBeInTheDocument();
   });
 
   it('flags a full-day request against an existing slot', async () => {
@@ -125,14 +125,14 @@ describe('AddBookingPage: conflicts', () => {
     await fill(container);
     await userEvent.click(screen.getByRole('button', { name: 'اليوم كاملاً' }));
     await submit();
-    expect(await screen.findByText('⚠️ تعارض في الحجز')).toBeInTheDocument();
+    expect(await screen.findByText('تعارض في الحجز')).toBeInTheDocument();
   });
 
   it('compares legacy slot names with current ones', async () => {
     const { container } = setup({ bookings: [existing({ time_slot: 'morning' })] });
     await fill(container);
     await submit();
-    expect(await screen.findByText('⚠️ تعارض في الحجز')).toBeInTheDocument();
+    expect(await screen.findByText('تعارض في الحجز')).toBeInTheDocument();
   });
 
   it('ignores cancelled bookings, other dates and different slots', async () => {
@@ -146,22 +146,22 @@ describe('AddBookingPage: conflicts', () => {
     await fill(container);
     await submit();
     await waitFor(() => expect(onBookingAdded).toHaveBeenCalled());
-    expect(screen.queryByText('⚠️ تعارض في الحجز')).toBeNull();
+    expect(screen.queryByText('تعارض في الحجز')).toBeNull();
   });
 
   it('clears the warning when the date or slot changes', async () => {
     const { container } = setup({ bookings: [existing({})] });
     await fill(container);
     await submit();
-    await screen.findByText('⚠️ تعارض في الحجز');
+    await screen.findByText('تعارض في الحجز');
     fireEvent.change(dateInput(container), { target: { value: '2099-07-03' } });
-    expect(screen.queryByText('⚠️ تعارض في الحجز')).toBeNull();
+    expect(screen.queryByText('تعارض في الحجز')).toBeNull();
 
     fireEvent.change(dateInput(container), { target: { value: FUTURE } });
     await submit();
-    await screen.findByText('⚠️ تعارض في الحجز');
+    await screen.findByText('تعارض في الحجز');
     await userEvent.click(screen.getByRole('button', { name: 'مساءً' }));
-    expect(screen.queryByText('⚠️ تعارض في الحجز')).toBeNull();
+    expect(screen.queryByText('تعارض في الحجز')).toBeNull();
   });
 });
 
@@ -266,7 +266,7 @@ describe('AddBookingPage: details', () => {
     await submit();
     await userEvent.click(await screen.findByText('تجاهل والحفظ'));
     await screen.findByText('تعذّر حفظ الحجز. حاول مرة أخرى.');
-    expect(screen.queryByText('⚠️ تعارض في الحجز')).toBeNull();
+    expect(screen.queryByText('تعارض في الحجز')).toBeNull();
   });
 
   it('says an edit was saved, and keeps saying so (no timer, no reset)', async () => {

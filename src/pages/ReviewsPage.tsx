@@ -36,7 +36,7 @@ function StarInput({ value, onChange }: { value: number; onChange: (rating: numb
           aria-label={`${s} من 5`}
           aria-pressed={s === value}
           onClick={() => onChange(s)}
-          className="rounded p-1.5 transition-all hover:scale-110 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded p-1.5 transition-transform hover:scale-110 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Star size={28} className={starClass(s <= value)} />
         </button>
@@ -116,7 +116,7 @@ export default function ReviewsPage() {
                   <span className="text-xs font-body text-muted-foreground w-4 text-center">{s}</span>
                   <Star size={10} className="fill-amber-400 text-amber-400 shrink-0" />
                   <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
-                    <div className="h-full bg-amber-400 rounded-full transition-all" style={{ width: `${pct}%` }} />
+                    <div className="h-full bg-amber-400 rounded-full transition-[width]" style={{ width: `${pct}%` }} />
                   </div>
                   <span className="text-xs font-body text-muted-foreground w-4 text-center">{count}</span>
                 </div>

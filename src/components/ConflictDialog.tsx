@@ -21,7 +21,7 @@ export default function ConflictDialog({ conflicts, onOverride, onCancel }: Conf
             <AlertTriangle size={20} className="text-orange-600 dark:text-orange-400" />
           </div>
           <div>
-            <h2 id="conflict-title" className="font-heading font-bold text-lg text-foreground">⚠️ تعارض في الحجز</h2>
+            <h2 id="conflict-title" className="font-heading font-bold text-lg text-foreground">تعارض في الحجز</h2>
             <p className="font-body text-sm text-muted-foreground">يوجد حجز مسبق في هذا اليوم والوقت:</p>
           </div>
         </div>

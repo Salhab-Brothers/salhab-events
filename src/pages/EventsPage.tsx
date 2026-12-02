@@ -39,7 +39,7 @@ const PillButton = ({ active, onClick, children }: { active: boolean; onClick: (
     type="button"
     aria-pressed={active}
     onClick={onClick}
-    className={`min-h-9 px-3 py-1.5 rounded-full text-xs font-body font-medium border transition-all whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
+    className={`min-h-9 px-3 py-1.5 rounded-full text-xs font-body font-medium border transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
       ${active
         ? 'bg-primary text-primary-foreground border-primary'
         : 'bg-card border-border text-muted-foreground hover:border-primary/50 hover:text-foreground'
@@ -114,7 +114,7 @@ export default function EventsPage({ bookings }: { bookings: Booking[] }) {
           <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             aria-label="ابحث عن حجز"
-            placeholder="🔍 ابحث عن حجز..."
+            placeholder="ابحث عن حجز..."
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="pr-9 font-body"

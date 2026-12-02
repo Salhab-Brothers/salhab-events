@@ -45,7 +45,7 @@ export default function SummaryBar({ bookings }: { bookings: Booking[] }) {
       {stats.map(({ icon: Icon, label, value, color, bg }, i) => (
         <div
           key={label}
-          className={`flex min-w-0 items-center gap-3 sm:gap-4 px-3 py-3 sm:px-5 sm:py-4 rounded-xl border border-border/50 ${bg} transition-all ${i === 2 ? 'min-[22rem]:col-span-2 lg:col-span-1' : ''}`}
+          className={`flex min-w-0 items-center gap-3 sm:gap-4 px-3 py-3 sm:px-5 sm:py-4 rounded-xl border border-border/50 ${bg} ${i === 2 ? 'min-[22rem]:col-span-2 lg:col-span-1' : ''}`}
         >
           <div className={`p-2 sm:p-2.5 rounded-lg bg-white/60 dark:bg-black/20 shrink-0 ${color}`}>
             <Icon size={20} />

@@ -41,7 +41,7 @@ export default function SubscribeCalendar({ url }: { url: string }) {
           value={url}
           aria-label="رابط التقويم"
           onFocus={e => e.currentTarget.select()}
-          className="w-full rounded-md border border-border bg-muted/40 px-2 py-1.5 text-xs text-muted-foreground"
+          className="h-11 w-full rounded-md border border-border bg-muted/40 px-3 text-xs text-muted-foreground"
         />
         <p className="text-xs text-muted-foreground">في تقويم Google: الإعدادات، إضافة تقويم، من عنوان URL، ثم الصق الرابط.</p>
       </div>

@@ -3,7 +3,8 @@ import { format, parseISO, isAfter, startOfToday } from 'date-fns';
 import { LEVANTINE_MONTHS } from '@/lib/levantineMonths';
 import { Download, RefreshCw, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { TIME_SLOT_LABELS } from '@/lib/data';
+import { TIME_SLOT_LABELS, normalizeSlot } from '@/lib/data';
+import { slotsTakenBy } from '@/lib/availability';
 import html2canvas from 'html2canvas';
 import type { Booking } from '@/types';
 
@@ -228,8 +229,15 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
                       <td style={{ padding: '12px 16px', fontSize: '17px', color: isFriSat ? '#0d5555' : '#3a2a1a', fontWeight: isFriSat ? '700' : '500', borderBottom: '2px solid #e8d8c0', whiteSpace: 'nowrap' }}>{WEEKDAY_AR[dow]}</td>
                       <td style={{ padding: '12px 16px', fontSize: '17px', color: '#5a3e2a', borderBottom: '2px solid #e8d8c0', whiteSpace: 'nowrap', direction: 'ltr', textAlign: 'right' }}>{format(d, 'dd/MM/yyyy')}</td>
                       <td style={{ padding: '12px 16px', fontSize: '18px', fontWeight: '700', color: '#1a2a2a', borderBottom: '2px solid #e8d8c0' }}>{b.event_name}</td>
-                      <td style={{ padding: '12px 16px', fontSize: '16px', color: (b.time_slot === 'lunch' || b.time_slot === 'morning') ? '#a05a00' : b.time_slot === 'afternoon' ? '#1e40af' : b.time_slot === 'full' ? '#991b1b' : '#5b21b6', borderBottom: '2px solid #e8d8c0', whiteSpace: 'nowrap', fontWeight: '600' }}>{TIME_SLOT_LABELS[b.time_slot]}</td>
-                      <td style={{ padding: '12px 16px', fontSize: '18px', textAlign: 'center', borderBottom: '2px solid #e8d8c0' }}>{b.book_diwan ? '✅' : '-'}</td>
+                      <td style={{ padding: '12px 16px', fontSize: '16px', color: '#3a2a1a', borderBottom: '2px solid #e8d8c0', whiteSpace: 'nowrap', fontWeight: '600' }}>
+                        {TIME_SLOT_LABELS[b.time_slot]}
+                        <span style={{ display: 'flex', gap: '3px', marginTop: '5px', color: '#b45309' }}>
+                          {slotsTakenBy(normalizeSlot(b.time_slot)).map(s => (
+                            <span key={s.value} data-slot={s.value} data-open={s.open} style={{ width: '14px', height: '4px', borderRadius: '2px', background: 'currentColor', opacity: s.open ? 0.25 : 1 }} />
+                          ))}
+                        </span>
+                      </td>
+                      <td style={{ padding: '12px 16px', fontSize: '18px', textAlign: 'center', borderBottom: '2px solid #e8d8c0' }}>{b.book_diwan ? <span style={{ color: '#0a5c60', fontWeight: '700' }}>نعم</span> : '-'}</td>
                     </tr>
                   );
                 })}

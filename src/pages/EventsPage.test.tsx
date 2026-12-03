@@ -162,7 +162,7 @@ describe('EventsPage details', () => {
     expect(titles()).toEqual(['أ', 'ب', 'ج']);
     await userEvent.click(screen.getAllByRole('combobox')[0]!);
     const options = (await screen.findAllByRole('option')).map(o => o.textContent);
-    expect(options).toEqual(['كل الأشهر', 'حزيران، 6 / 2026', 'تموز، 7 / 2026', 'آب، 8 / 2026']);
+    expect(options).toEqual(['كل الأشهر', 'حزيران 2026', 'تموز 2026', 'آب 2026']);
   });
 
   it('ignores spaces around a search', async () => {

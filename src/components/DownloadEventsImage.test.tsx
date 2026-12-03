@@ -58,7 +58,7 @@ describe('DownloadEventsImage', () => {
   it('renders the stored last-update time', () => {
     localStorage.setItem('salhab_image_timestamp', new Date(2026, 5, 14, 15, 30).toISOString());
     render(<DownloadEventsImage bookings={bookings} />);
-    expect(screen.getByText(/آخر تحديث: الأحد، 14 حزيران، 6 \/ 2026 الساعة 3:30 م/)).toBeInTheDocument();
+    expect(screen.getByText(/آخر تحديث: الأحد 14 حزيران 2026 الساعة 3:30 م/)).toBeInTheDocument();
   });
 
   it('formats morning and midnight times', () => {

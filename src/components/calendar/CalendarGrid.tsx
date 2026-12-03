@@ -4,7 +4,7 @@ import {
   startOfMonth, endOfMonth, eachDayOfInterval, format,
   startOfToday, isSameDay, getDay, isBefore
 } from 'date-fns';
-import { formatMonthYear } from '@/lib/levantineMonths';
+import MonthHeading from '@/components/MonthHeading';
 import DayCell from './DayCell';
 import DayDetailModal, { type SelectedDay } from './DayDetailModal';
 import { normalizeSlot } from '@/lib/data';
@@ -121,10 +121,8 @@ export default function CalendarGrid({ bookings }: { bookings: Booking[] }) {
           const emptyCells = Array.from({ length: firstCol });
 
           return (
-            <div key={format(month, 'yyyy-MM')}>
-              <h3 className="font-heading font-bold text-lg text-foreground mb-3 text-center">
-                {formatMonthYear(month)}
-              </h3>
+            <div key={format(month, 'yyyy-MM')} className="relative isolate">
+              <MonthHeading month={month} className="font-heading text-lg font-bold text-foreground" />
               {/* Weekday headers - starts Saturday */}
               <div className="grid grid-cols-7 gap-1 mb-1">
                 {WEEKDAYS.map(({ full, short }, i) => (

@@ -67,7 +67,7 @@ describe('DayCell', () => {
 
 describe('DayCell names', () => {
   const name = () => screen.getByRole('button').getAttribute('aria-label');
-  const DATE = 'الثلاثاء، 9 حزيران، 6 / 2026';
+  const DATE = 'الثلاثاء 9 حزيران 2026';
 
   it.each([
     [[], 'متاح'],
@@ -95,7 +95,7 @@ describe('DayCell names', () => {
 
   it('adds today, a clash and a holiday to the name, in that order', () => {
     render(<DayCell {...cellProps} dateStr="2026-05-26" day={new Date(2026, 4, 26)} slots={slotsWith('wedding')} isToday hasConflict onClick={vi.fn()} />);
-    expect(name()).toBe('الثلاثاء، 26 أيار، 5 / 2026، اليوم، محجوز مساءً، متاح ظهراً وعصراً، تعارض في الحجز، يوم عرفة');
+    expect(name()).toBe('الثلاثاء 26 أيار 2026، اليوم، محجوز مساءً، متاح ظهراً وعصراً، تعارض في الحجز، يوم عرفة');
   });
 
   it('keeps the day number as the visible text, and hides the small bars, the clash sign and the holiday emoji from screen readers', () => {
@@ -302,10 +302,10 @@ describe('CalendarGrid', () => {
 
   it('shows the current month plus future months with events only', () => {
     render(<CalendarGrid bookings={bookings} />);
-    expect(screen.getByText(/حزيران، 6 \/ 2026/)).toBeInTheDocument();
-    expect(screen.getByText(/آب، 8 \/ 2026/)).toBeInTheDocument();
-    expect(screen.queryByText(/تموز، 7/)).toBeNull();
-    expect(screen.queryByText(/أيار، 5/)).toBeNull();
+    expect(screen.getByText(/حزيران 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/آب 2026/)).toBeInTheDocument();
+    expect(screen.queryByText(/تموز 2026/)).toBeNull();
+    expect(screen.queryByText(/أيار 2026/)).toBeNull();
   });
 
   it('flags conflicting days only', () => {
@@ -327,7 +327,7 @@ describe('CalendarGrid', () => {
     await userEvent.click(day(/حزيران/, '18'));
     expect(screen.getByText('هذا اليوم متاح للحجز')).toBeInTheDocument();
     await userEvent.click(screen.getByText('إغلاق'));
-    await userEvent.click(day(/آب، 8/, '10'));
+    await userEvent.click(day(/آب 2026/, '10'));
     expect(screen.getByText('غداء آب')).toBeInTheDocument();
   });
 
@@ -361,7 +361,7 @@ describe('CalendarGrid details', () => {
 
   const at = (monthLabel: RegExp, n: string) =>
     within(screen.getByText(monthLabel).parentElement!).getByText(n).closest('button')!;
-  const june = (n: string) => at(/حزيران، 6/, n);
+  const june = (n: string) => at(/حزيران 2026/, n);
   const looks = (el: HTMLElement) => el.classList.contains('bg-gold') ? 'full' : el.classList.contains('bg-gold/15') ? 'partial' : 'free';
   const bars = (el: HTMLElement) => [...el.querySelectorAll('[data-slot]')].map(b => (b.getAttribute('data-open') === 'true' ? 'open' : 'taken'));
 
@@ -434,7 +434,13 @@ describe('CalendarGrid details', () => {
       makeBooking({ id: 'c', date: '2026-09-09', status: 'cancelled' }), makeBooking({ id: 'd', date: '2026-04-09' }),
     ]} />);
     const months = screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent);
-    expect(months).toEqual(['حزيران، 6 / 2026', 'آب، 8 / 2026', 'تشرين الأول، 10 / 2026']);
+    expect(months).toEqual(['حزيران 2026', 'آب 2026', 'تشرين الأول 2026']);
+  });
+
+  it('puts each month\'s number faintly behind its heading', () => {
+    const { container } = render(<CalendarGrid bookings={[makeBooking({ id: 'a', date: '2026-10-05' })]} />);
+    expect([...container.querySelectorAll('[data-month-number]')].map(n => n.getAttribute('data-month-number'))).toEqual(['6', '10']);
+    expect(screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent)).toEqual(['حزيران 2026', 'تشرين الأول 2026']);
   });
 
   it('follows the bookings when they change', () => {
@@ -442,7 +448,7 @@ describe('CalendarGrid details', () => {
     expect(looks(june('20'))).toBe('free');
     rerender(<CalendarGrid bookings={[makeBooking({ id: 'n', date: '2026-06-20', time_slot: 'full' }), makeBooking({ id: 'm', date: '2026-11-02' })]} />);
     expect(looks(june('20'))).toBe('full');
-    expect(screen.getByText(/تشرين الثاني، 11/)).toBeInTheDocument();
+    expect(screen.getByText(/تشرين الثاني 2026/)).toBeInTheDocument();
   });
 
   it('flags a day where one slot is double booked even if another slot is booked once', () => {

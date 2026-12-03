@@ -14,10 +14,10 @@ describe('groupByMonth', () => {
       makeBooking({ id: 'b', date: '2026-12-05' }),
       makeBooking({ id: 'd', date: '2027-02-14' }),
     ]);
-    expect(groups.map(g => [g.key, g.label, g.events.map(e => e.id)])).toEqual([
-      ['2026-12', 'كانون الأول 2026', ['b', 'a']],
-      ['2027-01', 'كانون الثاني 2027', ['c']],
-      ['2027-02', 'شباط 2027', ['d']],
+    expect(groups.map(g => [g.key, g.label, g.month, g.events.map(e => e.id)])).toEqual([
+      ['2026-12', 'كانون الأول 2026', 12, ['b', 'a']],
+      ['2027-01', 'كانون الثاني 2027', 1, ['c']],
+      ['2027-02', 'شباط 2027', 2, ['d']],
     ]);
   });
 

@@ -4,6 +4,7 @@
 import { parseISO } from 'date-fns';
 import { TIME_SLOT_LABELS, normalizeSlot } from '@/lib/data';
 import { slotsTakenBy } from '@/lib/availability';
+import { LEVANTINE_MONTHS } from '@/lib/levantineMonths';
 import { groupByMonth } from '@/lib/eventsPicture';
 import { PAPER, paint } from '@/lib/paper';
 import type { Booking } from '@/types';
@@ -38,9 +39,10 @@ function EventRow({ event }: { event: Booking }) {
   const favourite = day.getDay() === 5 || day.getDay() === 6;   // Friday and Saturday, as in the app
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 32, padding: '22px 0', borderBottom: `2px solid ${hairline}` }}>
-      <div style={{ width: 120, textAlign: 'center', lineHeight: 1.1 }}>
+      <div style={{ width: 156, textAlign: 'center', lineHeight: 1.15, whiteSpace: 'nowrap' }}>
         <div style={{ fontSize: 28, fontWeight: 600, color: favourite ? teal : quiet }}>{WEEKDAY_AR[day.getDay()]}</div>
         <div style={{ fontSize: 68, fontWeight: 800, color: ink }}>{day.getDate()}</div>
+        <div style={{ fontSize: 26, fontWeight: 600, color: brass, marginTop: 8 }}>{LEVANTINE_MONTHS[day.getMonth()]}</div>
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 40, fontWeight: 700, color: ink, lineHeight: 1.3 }}>{event.event_name}</div>
@@ -63,7 +65,7 @@ function EventRow({ event }: { event: Booking }) {
   );
 }
 
-/** `created` is the day the picture was made, already written out ("الخميس، 3 كانون الأول، 12 / 2026"). */
+/** `created` is the day the picture was made, already written out ("الخميس 3 كانون الأول 2026"). */
 export default function EventsPicture({ upcoming, created }: { upcoming: Booking[]; created: string }) {
   const groups = groupByMonth(upcoming);
   return (
@@ -80,7 +82,10 @@ export default function EventsPicture({ upcoming, created }: { upcoming: Booking
         <p style={{ textAlign: 'center', color: quiet, fontSize: 32, padding: '80px 0' }}>لا توجد مناسبات قادمة</p>
       ) : groups.map(group => (
         <section key={group.key} style={{ marginTop: 40 }}>
-          <h2 style={{ margin: 0, paddingBottom: 6, fontSize: 34, fontWeight: 700, color: brass, borderBottom: `4px solid ${paint(PAPER.gold, 0.6)}` }}>{group.label}</h2>
+          <div style={{ position: 'relative' }}>
+            <span aria-hidden="true" data-month-number style={{ position: 'absolute', top: -52, insetInlineStart: 8, fontSize: 104, fontWeight: 800, lineHeight: 1, color: paint(PAPER.gold, 0.16) }}>{group.month}</span>
+            <h2 style={{ position: 'relative', margin: 0, paddingBottom: 6, fontSize: 34, fontWeight: 700, color: brass, borderBottom: `4px solid ${paint(PAPER.gold, 0.6)}` }}>{group.label}</h2>
+          </div>
           {group.events.map(event => <EventRow key={event.id} event={event} />)}
         </section>
       ))}

@@ -161,7 +161,7 @@ describe('ReviewsPage details', () => {
     await screen.findByText('سارة');
     const second = screen.getByText('علي').closest('.rounded-xl')!;
     expect(second.querySelectorAll('p')).toHaveLength(2);   // name and date only
-    expect(screen.getByText('4 آذار، 3 / 2026')).toBeInTheDocument();   // the same month names as the rest of the app
+    expect(screen.getByText('4 آذار 2026')).toBeInTheDocument();   // the same month names as the rest of the app
   });
 
   it('sends the event date as null when empty, shows progress, refreshes the list and hides the thanks again', async () => {

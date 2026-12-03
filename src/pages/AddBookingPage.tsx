@@ -67,7 +67,8 @@ export default function AddBookingPage({ bookings, onBookingAdded, editingBookin
     setError('');
     try {
       if (editingBooking) {
-        await entities.Booking.update(editingBooking.id, { ...form, status: 'confirmed' });
+        // An edit keeps the booking's status (a cancelled booking stays cancelled until the admin says otherwise).
+        await entities.Booking.update(editingBooking.id, { ...form });
       } else {
         await entities.Booking.create({ ...form, status: 'confirmed' });
       }
@@ -119,7 +120,8 @@ export default function AddBookingPage({ bookings, onBookingAdded, editingBookin
               value={form.date}
               onChange={e => { set('date', e.target.value); setConflicts(null); }}
               className="font-body"
-              min={format(new Date(), 'yyyy-MM-dd')}
+              // A new booking cannot be in the past, but an old one can still be corrected.
+              min={editingBooking ? undefined : format(new Date(), 'yyyy-MM-dd')}
             />
           </div>
           <div className="space-y-1.5">
@@ -146,7 +148,6 @@ export default function AddBookingPage({ bookings, onBookingAdded, editingBookin
             <Input
               id="add-person"
               required
-              placeholder="الاسم الكامل"
               value={form.person_name}
               onChange={e => set('person_name', e.target.value)}
               className="font-body"
@@ -205,7 +206,7 @@ export default function AddBookingPage({ bookings, onBookingAdded, editingBookin
 
         {/* Success */}
         {success && (
-          <div className={`flex items-center gap-3 p-4 ${SUCCESS_BOX}`}>
+          <div role="status" className={`flex items-center gap-3 p-4 ${SUCCESS_BOX}`}>
             <CheckCircle size={18} className="shrink-0" />
             <p className="text-sm font-body font-medium">
               تم {editingBooking ? 'تعديل' : 'إضافة'} الحجز بنجاح!
@@ -213,7 +214,7 @@ export default function AddBookingPage({ bookings, onBookingAdded, editingBookin
           </div>
         )}
 
-        {error && <p className="text-sm font-body text-destructive">{error}</p>}
+        {error && <p role="alert" className="text-sm font-body text-destructive">{error}</p>}
 
         <div className="flex gap-3 pt-1">
           {editingBooking && (

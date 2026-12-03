@@ -182,11 +182,25 @@ describe('AddBookingPage: editing', () => {
     await waitFor(() => expect(onBookingAdded).toHaveBeenCalled());
     expect(Booking.update).toHaveBeenCalledWith('e1', {
       date: FUTURE, event_name: 'جديد', time_slot: 'wedding', person_name: 'سامي',
-      phone: '0509999999', notes: 'ن', book_diwan: true, status: 'confirmed',
-    });
+      phone: '0509999999', notes: 'ن', book_diwan: true,
+    });   // no status: an edit does not change it
     expect(Booking.create).not.toHaveBeenCalled();
     // the form is kept after an edit
     expect(screen.getByLabelText(/اسم المناسبة/)).toHaveValue('جديد');
+  });
+
+  it('lets an old booking be edited (no earliest date), but a new one cannot be in the past', () => {
+    const { container, unmount } = setup({ editingBooking: makeBooking({ date: '2020-01-05' }) });
+    expect(dateInput(container)).not.toHaveAttribute('min');
+    expect(dateInput(container)).toHaveValue('2020-01-05');
+    unmount();
+    const fresh = setup({});
+    expect(dateInput(fresh.container)).toHaveAttribute('min', expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/));
+  });
+
+  it('does not put a label into the person field as a placeholder', () => {
+    setup({});
+    expect(screen.getByLabelText(/اسم الشخص المسؤول/)).not.toHaveAttribute('placeholder');
   });
 
   it('does not flag the booking being edited as its own conflict', async () => {

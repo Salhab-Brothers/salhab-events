@@ -52,6 +52,14 @@ export function formatFullDate(date: Date | string | number) {
 }
 
 /**
+ * Format a Date object as "1 أيار، 5 / 2026" (no weekday)
+ */
+export function formatDayMonthYear(date: Date | string | number) {
+  const d = date instanceof Date ? date : new Date(date);
+  return `${d.getDate()} ${LEVANTINE_MONTHS[d.getMonth()]}، ${d.getMonth() + 1} / ${d.getFullYear()}`;
+}
+
+/**
  * Format a date string "yyyy-MM-dd" as "الجمعة، 1 أيار، 5 / 2026"
  */
 export function formatFullDateStr(dateStr: string) {

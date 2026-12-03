@@ -8,8 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { entities } from '@/api/api';
-import { format } from 'date-fns';
-import { ar } from 'date-fns/locale';
+import { formatDayMonthYear } from '@/lib/levantineMonths';
 import Captcha from '@/components/Captcha';
 import { honeypotTripped } from '@/lib/honeypot';
 import { captchaSiteKey, sendPublic } from '@/lib/publicSubmit';
@@ -63,9 +62,10 @@ export default function ReviewsPage() {
   const [token, setToken] = useState<string | null>(null);
   const [captchaRound, setCaptchaRound] = useState(0);
 
-  const { data: reviews = [] } = useQuery({
+  // The summary counts up to 200 reviews; the list below shows the newest 50.
+  const { data: reviews = [], isLoading, isError, refetch } = useQuery({
     queryKey: ['reviews'],
-    queryFn: () => entities.Review.list('-created_date', 50),
+    queryFn: () => entities.Review.list('-created_date', 200),
   });
 
   const createMutation = useMutation({
@@ -77,7 +77,7 @@ export default function ReviewsPage() {
       qc.invalidateQueries({ queryKey: ['reviews'] });
       setSubmitted(true);
       setForm(EMPTY_FORM);
-      setTimeout(() => setSubmitted(false), 4000);
+      setTimeout(() => setSubmitted(false), 8000);
     },
   });
 
@@ -97,18 +97,18 @@ export default function ReviewsPage() {
     <div className="animate-fade-in mx-auto max-w-3xl">
       <div className="mb-6">
         <h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground mb-1">التقييمات والمراجعات</h1>
-        <p className="font-body text-muted-foreground text-sm">شاركنا رأيك في تجربتك مع نظام حجوزات آل سلهب</p>
+        <p className="font-body text-muted-foreground text-sm">شاركنا رأيك في تجربتك في قاعة أفراح آل سلهب</p>
       </div>
 
       {/* Summary */}
       {reviews.length > 0 && (
-        <div className="bg-card border border-border/50 rounded-2xl p-4 sm:p-5 mb-6 flex items-center gap-4 sm:gap-6 shadow-sm">
+        <div className="bg-card border border-border/50 rounded-2xl p-4 sm:p-5 mb-6 flex flex-col items-center gap-4 sm:flex-row sm:gap-6 shadow-sm">
           <div className="text-center">
             <p className="font-heading font-bold text-4xl text-gold">{avgRating.toFixed(1)}</p>
             <StarDisplay value={Math.round(avgRating)} />
             <p className="text-xs font-body text-muted-foreground mt-1">{reviews.length} تقييم</p>
           </div>
-          <div className="flex-1 space-y-1.5">
+          <div className="w-full min-w-0 flex-1 space-y-1.5">
             {[5, 4, 3, 2, 1].map(s => {
               const count = reviews.filter(r => r.rating === s).length;
               const pct = (count / reviews.length) * 100;
@@ -116,7 +116,7 @@ export default function ReviewsPage() {
                 <div key={s} className="flex items-center gap-2">
                   <span className="text-xs font-body text-muted-foreground w-4 text-center">{s}</span>
                   <Star size={10} className="fill-gold text-gold shrink-0" />
-                  <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
+                  <div className="h-2 min-w-0 flex-1 bg-muted rounded-full overflow-hidden">
                     <div className="h-full bg-gold rounded-full transition-[width]" style={{ width: `${pct}%` }} />
                   </div>
                   <span className="text-xs font-body text-muted-foreground w-4 text-center">{count}</span>
@@ -134,7 +134,7 @@ export default function ReviewsPage() {
           أضف تقييمك
         </h2>
         {submitted && (
-          <div className={`p-3 mb-4 ${SUCCESS_BOX}`}>
+          <div role="status" className={`p-3 mb-4 ${SUCCESS_BOX}`}>
             <p className="text-sm font-body font-medium">✓ شكراً! تم إرسال تقييمك وسيظهر بعد مراجعة الإدارة</p>
           </div>
         )}
@@ -145,7 +145,6 @@ export default function ReviewsPage() {
               <Input
                 id="review-name"
                 required
-                placeholder="الاسم الكامل"
                 value={form.reviewer_name}
                 onChange={e => setForm(f => ({ ...f, reviewer_name: e.target.value }))}
                 className="font-body"
@@ -184,7 +183,10 @@ export default function ReviewsPage() {
           <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
           <Captcha key={captchaRound} onToken={setToken} />
           {createMutation.isError && (
-            <p className="text-sm font-body text-destructive">تعذّر إرسال التقييم. حاول مرة أخرى.</p>
+            <p role="alert" className="text-sm font-body text-destructive">تعذّر إرسال التقييم. حاول مرة أخرى.</p>
+          )}
+          {!!captchaSiteKey() && !token && !createMutation.isPending && !!form.rating && (
+            <p className="text-xs font-body text-muted-foreground">أكمل التحقق أعلاه لتفعيل زر الإرسال</p>
           )}
           <Button type="submit" disabled={!form.rating || createMutation.isPending || (!!captchaSiteKey() && !token)} className="w-full font-body gap-2 sm:w-auto">
             <Send size={15} />
@@ -195,7 +197,7 @@ export default function ReviewsPage() {
 
       {/* Reviews list */}
       <div className="space-y-3">
-        {reviews.map(r => (
+        {reviews.slice(0, 50).map(r => (
           <div key={r.id} className="bg-card border border-border/50 rounded-xl p-4 shadow-sm">
             <div className="flex items-start justify-between gap-2 mb-2">
               <div>
@@ -205,14 +207,21 @@ export default function ReviewsPage() {
               <div className="flex flex-col items-end gap-1">
                 <StarDisplay value={r.rating} />
                 <p className="text-xs font-body text-muted-foreground">
-                  {format(new Date(r.created_date), 'd MMM yyyy', { locale: ar })}
+                  {formatDayMonthYear(r.created_date)}
                 </p>
               </div>
             </div>
             {r.comment && <p className="text-sm font-body text-muted-foreground leading-relaxed">{r.comment}</p>}
           </div>
         ))}
-        {reviews.length === 0 && (
+        {isLoading && <p role="status" className="text-center font-body text-muted-foreground py-10">جارٍ التحميل...</p>}
+        {isError && (
+          <div role="alert" className="py-10 text-center font-body">
+            <p className="text-foreground">تعذّر تحميل التقييمات. تحقق من الاتصال وحاول مرة أخرى.</p>
+            <button type="button" onClick={() => refetch()} className="mt-2 text-sm text-primary hover:underline">إعادة المحاولة</button>
+          </div>
+        )}
+        {!isLoading && !isError && reviews.length === 0 && (
           <p className="text-center font-body text-muted-foreground py-10">لا توجد تقييمات بعد - كن أول من يقيّم!</p>
         )}
       </div>

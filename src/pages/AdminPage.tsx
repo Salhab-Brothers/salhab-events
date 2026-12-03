@@ -1,5 +1,5 @@
 // Stryker disable StringLiteral: the strings here are CSS classes and wording, which the screenshot and browser tests cover
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { format } from 'date-fns';
 import { formatFullDateStr } from '@/lib/levantineMonths';
 import { Check, X, MessageCircle, Trash2, Pencil, CalendarDays, Phone, User, Clock, Inbox, LogOut, Download } from 'lucide-react';
@@ -45,14 +45,20 @@ interface AdminPageProps {
   editingBooking: Booking | null;
   onClearEdit: () => void;
   onLogout: () => void;
+  /** Reviews waiting for a decision, for the badge on the Reviews tab. */
+  pendingReviews?: number;
+  /** Runs after a review is approved or deleted, so that count can be fetched again. */
+  onReviewsChanged?: () => void;
 }
 
-export default function AdminPage({ bookings, requests, onRefresh, onEditBooking, editingBooking, onClearEdit, onLogout }: AdminPageProps) {
+export default function AdminPage({ bookings, requests, onRefresh, onEditBooking, editingBooking, onClearEdit, onLogout, pendingReviews = 0, onReviewsChanged }: AdminPageProps) {
   const [tab, setTab] = useState<Tab>(editingBooking ? 'add-booking' : 'requests');
   const [loading, setLoading] = useState<string | null>(null);
   const { confirm, notify, dialog } = useDialog();
 
   const pendingRequests = requests.filter(r => r.status === 'pending');
+  // What waits for a decision, shown as a count on its tab.
+  const waiting: Record<Tab, number> = { requests: pendingRequests.length, bookings: 0, 'add-booking': 0, reviews: pendingReviews, download: 0 };
 
   // Runs an admin action; always refreshes, and tells the admin if it failed.
   const run = async (key: string, action: () => Promise<unknown>) => {
@@ -86,8 +92,20 @@ export default function AdminPage({ bookings, requests, onRefresh, onEditBooking
     await entities.BookingRequest.update(req.id, { status: 'approved' });
   });
 
-  const rejectRequest = (req: BookingRequest) => run(req.id + '-reject', () =>
-    entities.BookingRequest.update(req.id, { status: 'rejected' }));
+  // A rejection cannot be taken back from this screen, so it asks first.
+  const rejectRequest = async (req: BookingRequest) => {
+    if (!(await confirm(`رفض طلب "${req.event_name}" من ${fullName(req)}؟`))) return;
+    await run(req.id + '-reject', () => entities.BookingRequest.update(req.id, { status: 'rejected' }));
+  };
+
+  // Waiting requests first (newest first), then the decided ones (newest first).
+  const orderedRequests = [...requests].sort((a, b) =>
+    Number(b.status === 'pending') - Number(a.status === 'pending') || b.submitted_at.localeCompare(a.submitted_at));
+
+  // Upcoming events first, soonest first; the ones that have passed follow, most recent first.
+  const todayStr = format(new Date(), 'yyyy-MM-dd');
+  const upcomingBookings = bookings.filter(b => b.date >= todayStr).sort((a, b) => a.date.localeCompare(b.date));
+  const pastBookings = bookings.filter(b => b.date < todayStr).sort((a, b) => b.date.localeCompare(a.date));
 
   const deleteBooking = async (booking: Booking) => {
     if (!(await confirm(`هل تريد حذف "${booking.event_name}"؟`))) return;
@@ -116,14 +134,14 @@ export default function AdminPage({ bookings, requests, onRefresh, onEditBooking
             aria-pressed={tab === t.id}
             onClick={() => setTab(t.id)}
             // Stryker disable all: only the look of the tab
-            className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 py-2 text-sm font-body font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${i < 3 ? 'col-span-2' : 'col-span-3'} sm:min-h-0 sm:px-4
+            className={`flex min-h-11 min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-0.5 rounded-lg px-2 py-2 text-center text-sm font-body font-medium transition-colors sm:whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${i < 3 ? 'col-span-2' : 'col-span-3'} sm:min-h-0 sm:flex-none sm:px-4
               ${tab === t.id ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
             // Stryker restore all
           >
             {t.label}
-            {t.id === 'requests' && pendingRequests.length > 0 && (
-              <span className="bg-primary text-primary-foreground text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">
-                {pendingRequests.length}
+            {waiting[t.id] > 0 && (
+              <span className="bg-primary text-primary-foreground text-xs min-w-5 h-5 px-1 rounded-full flex items-center justify-center font-bold">
+                {waiting[t.id]}
               </span>
             )}
           </button>
@@ -142,9 +160,7 @@ export default function AdminPage({ bookings, requests, onRefresh, onEditBooking
               <p className="font-body text-muted-foreground text-sm">لم يتم استلام أي طلبات حجز حتى الآن</p>
             </div>
           )}
-          {[...requests]
-            .sort((a, b) => b.submitted_at.localeCompare(a.submitted_at))
-            .map(req => (
+          {orderedRequests.map(req => (
             <div
               key={req.id}
               className="bg-card border border-border/50 rounded-xl p-4 sm:p-5 shadow-sm"
@@ -191,7 +207,7 @@ export default function AdminPage({ bookings, requests, onRefresh, onEditBooking
                       disabled={loading === req.id + '-reject'}
                     >
                       <X size={14} />
-                      رفض
+                      {loading === req.id + '-reject' ? '...' : 'رفض'}
                     </Button>
                   </div>
                 )}
@@ -206,7 +222,7 @@ export default function AdminPage({ bookings, requests, onRefresh, onEditBooking
         <DownloadEventsImage bookings={bookings} onRefresh={onRefresh} />
       )}
 
-      {tab === 'reviews' && <ReviewModeration />}
+      {tab === 'reviews' && <ReviewModeration onChanged={onReviewsChanged} />}
 
       {/* Add Booking Tab */}
       {tab === 'add-booking' && (
@@ -245,10 +261,12 @@ export default function AdminPage({ bookings, requests, onRefresh, onEditBooking
               <p className="font-body text-muted-foreground">لا توجد حجوزات</p>
             </div>
           )}
-          {[...bookings]
-            .sort((a, b) => a.date.localeCompare(b.date))
-            .map(booking => (
-            <div key={booking.id} className="bg-card border border-border/50 rounded-xl p-4 sm:p-5 shadow-sm">
+          {[...upcomingBookings, ...pastBookings].map((booking, i) => (
+            <Fragment key={booking.id}>
+            {i === upcomingBookings.length && (
+              <h2 className="pt-2 font-body text-sm font-semibold text-muted-foreground lg:col-span-2">مناسبات مضت</h2>
+            )}
+            <div className={`bg-card border border-border/50 rounded-xl p-4 sm:p-5 shadow-sm ${booking.date < todayStr ? 'opacity-70' : ''}`}>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 mb-1.5">
@@ -290,6 +308,7 @@ export default function AdminPage({ bookings, requests, onRefresh, onEditBooking
                 </div>
               </div>
             </div>
+            </Fragment>
           ))}
         </div>
       )}

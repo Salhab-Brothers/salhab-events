@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { format, parseISO, isAfter, startOfToday } from 'date-fns';
-import { LEVANTINE_MONTHS } from '@/lib/levantineMonths';
+import { LEVANTINE_MONTHS, formatFullDate } from '@/lib/levantineMonths';
 import { Download, RefreshCw, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TIME_SLOT_LABELS, normalizeSlot } from '@/lib/data';
@@ -10,21 +10,16 @@ import html2canvas from 'html2canvas';
 import type { Booking } from '@/types';
 
 const WEEKDAY_AR: Record<number, string> = { 0: 'الأحد', 1: 'الإثنين', 2: 'الثلاثاء', 3: 'الأربعاء', 4: 'الخميس', 5: 'الجمعة', 6: 'السبت' };
-const MONTH_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
 const TIMESTAMP_KEY = 'salhab_image_timestamp';
 
 function formatTimestampAr(date: string) {
   const d = new Date(date);
-  const day = WEEKDAY_AR[d.getDay()];
-  const dateNum = d.getDate();
-  const month = MONTH_AR[d.getMonth()];
-  const year = d.getFullYear();
   let h = d.getHours();
   const m = d.getMinutes().toString().padStart(2, '0');
   const ampm = h >= 12 ? 'م' : 'ص';
   h = h % 12 || 12;
-  return `آخر تحديث: ${day}، ${dateNum} ${month} ${year} الساعة ${h}:${m} ${ampm}`;
+  return `آخر تحديث: ${formatFullDate(d)} الساعة ${h}:${m} ${ampm}`;
 }
 
 // The exported image is always laid out 960px wide (and drawn at 4x); the preview on screen is only scaled to fit.

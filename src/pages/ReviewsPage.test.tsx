@@ -79,6 +79,7 @@ describe('ReviewsPage', () => {
     await rate(5);
     await userEvent.click(screen.getByRole('button', { name: /إرسال/ }));
     expect(await screen.findByText(/سيظهر بعد مراجعة الإدارة/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('سيظهر بعد مراجعة الإدارة');   // announced to screen readers
     expect(Review.create).not.toHaveBeenCalled();
   });
 
@@ -159,7 +160,7 @@ describe('ReviewsPage details', () => {
     await screen.findByText('سارة');
     const second = screen.getByText('علي').closest('.rounded-xl')!;
     expect(second.querySelectorAll('p')).toHaveLength(2);   // name and date only
-    expect(screen.getByText('4 مارس 2026')).toBeInTheDocument();
+    expect(screen.getByText('4 آذار، 3 / 2026')).toBeInTheDocument();   // the same month names as the rest of the app
   });
 
   it('sends the event date as null when empty, shows progress, refreshes the list and hides the thanks again', async () => {
@@ -176,11 +177,58 @@ describe('ReviewsPage details', () => {
     expect(await screen.findByText(/سيظهر بعد مراجعة الإدارة/)).toBeInTheDocument();
     expect(Review.create).toHaveBeenCalledWith(expect.objectContaining({ event_date: null }));
     await waitFor(() => expect(Review.list).toHaveBeenCalledTimes(2));
-    vi.advanceTimersByTime(3900);
+    vi.advanceTimersByTime(7900);
     expect(screen.getByText(/سيظهر بعد مراجعة الإدارة/)).toBeInTheDocument();
     vi.advanceTimersByTime(200);
     await waitFor(() => expect(screen.queryByText(/سيظهر بعد مراجعة الإدارة/)).toBeNull());
     vi.useRealTimers();
+  });
+
+  it('says it is loading, and does not invite the first review until it knows there are none', async () => {
+    Review.list.mockReturnValue(new Promise(() => {}));
+    renderWithQuery(<ReviewsPage />);
+    expect(screen.getByRole('status')).toHaveTextContent('جارٍ التحميل...');
+    expect(screen.queryByText(/كن أول من يقيّم/)).toBeNull();
+    expect(screen.queryByText(/\d+ تقييم/)).toBeNull();   // no summary of reviews that have not arrived
+  });
+
+  it('says so when the reviews could not be loaded, instead of claiming there are none, and tries again on request', async () => {
+    Review.list.mockRejectedValueOnce(new Error('offline'));
+    renderWithQuery(<ReviewsPage />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('تعذّر تحميل التقييمات');
+    expect(screen.queryByText(/كن أول من يقيّم/)).toBeNull();
+    Review.list.mockResolvedValue([makeReview({ id: '1', reviewer_name: 'وصل' })]);
+    await userEvent.click(screen.getByRole('button', { name: 'إعادة المحاولة' }));
+    expect(await screen.findByText('وصل')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('counts up to 200 reviews in the summary but lists only the newest 50', async () => {
+    Review.list.mockResolvedValue(Array.from({ length: 60 }, (_, i) => makeReview({ id: String(i), reviewer_name: `اسم${i}`, rating: 5 })));
+    renderWithQuery(<ReviewsPage />);
+    await screen.findByText('اسم0');
+    expect(Review.list).toHaveBeenCalledWith('-created_date', 200);
+    expect(screen.getByText('60 تقييم')).toBeInTheDocument();
+    expect(screen.getByText('اسم49')).toBeInTheDocument();
+    expect(screen.queryByText('اسم50')).toBeNull();
+  });
+
+  it('asks about the experience at the hall, and does not repeat a label as a placeholder', async () => {
+    renderWithQuery(<ReviewsPage />);
+    await screen.findByText(/كن أول/);
+    expect(screen.getByText('شاركنا رأيك في تجربتك في قاعة أفراح آل سلهب')).toBeInTheDocument();
+    expect(screen.getByLabelText(/اسمك/)).not.toHaveAttribute('placeholder');
+  });
+
+  it('announces a failed send', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    Review.create.mockRejectedValue(new Error('down'));
+    renderWithQuery(<ReviewsPage />);
+    await screen.findByText(/كن أول/);
+    await userEvent.type(screen.getByLabelText(/اسمك/), 'منى');
+    await rate(4);
+    await userEvent.click(screen.getByRole('button', { name: /إرسال/ }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('تعذّر إرسال التقييم');
   });
 
   it('keeps the honeypot out of the tab order and stops the browser submitting by itself', async () => {

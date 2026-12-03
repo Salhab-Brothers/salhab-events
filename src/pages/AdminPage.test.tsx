@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@/test/user';
 import { makeBooking, makeRequest } from '@/test/factories';
@@ -9,7 +9,9 @@ const { Booking, BookingRequest } = vi.hoisted(() => ({
 }));
 vi.mock('@/api/api', () => ({ entities: { Booking, BookingRequest } }));
 vi.mock('@/components/DownloadEventsImage', () => ({ default: () => <div>download-tab</div> }));
-vi.mock('@/components/ReviewModeration', () => ({ default: () => <div>reviews-tab</div> }));
+vi.mock('@/components/ReviewModeration', () => ({
+  default: ({ onChanged }: { onChanged?: () => void }) => <div>reviews-tab<button onClick={onChanged}>changed</button></div>,
+}));
 vi.mock('@/components/EventCardDownload', () => ({ default: () => <span>card</span> }));
 vi.mock('./AddBookingPage', () => ({
   default: (p: { editingBooking: unknown; onBookingAdded: () => void; onCancel: () => void }) => (
@@ -110,9 +112,48 @@ describe('AdminPage requests', () => {
     const p = { ...props(), requests: [makeRequest()] };
     render(<AdminPage {...p} />);
     await userEvent.click(screen.getByText('رفض'));
+    await userEvent.click(await screen.findByRole('button', { name: 'تأكيد' }));
     await waitFor(() => expect(p.onRefresh).toHaveBeenCalled());
     expect(BookingRequest.update).toHaveBeenCalledWith('r1', { status: 'rejected' });
     expect(Booking.create).not.toHaveBeenCalled();
+  });
+
+  it('asks before rejecting, naming the event and the person, and leaves the request alone if the admin cancels', async () => {
+    const p = { ...props(), requests: [makeRequest({ event_name: 'عرس سامي' })] };
+    render(<AdminPage {...p} />);
+    await userEvent.click(screen.getByText('رفض'));
+    expect(await screen.findByRole('dialog')).toHaveTextContent('رفض طلب "عرس سامي" من خالد أحمد سلهب؟');
+    await userEvent.click(screen.getByRole('button', { name: 'إلغاء' }));
+    expect(BookingRequest.update).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'رفض' })).toBeEnabled();
+  });
+
+  it('lists what waits for a decision first, then the decided ones, newest first in each group', () => {
+    const p = { ...props(), requests: [
+      makeRequest({ id: 'a', event_name: 'مقبول جديد', status: 'approved', submitted_at: '2026-03-01T10:00:00Z' }),
+      makeRequest({ id: 'b', event_name: 'منتظر قديم', status: 'pending', submitted_at: '2026-01-01T10:00:00Z' }),
+      makeRequest({ id: 'c', event_name: 'مرفوض قديم', status: 'rejected', submitted_at: '2026-01-05T10:00:00Z' }),
+      makeRequest({ id: 'd', event_name: 'منتظر جديد', status: 'pending', submitted_at: '2026-02-01T10:00:00Z' }),
+    ] };
+    const { container } = render(<AdminPage {...p} />);
+    expect([...container.querySelectorAll('h3')].map(h => h.textContent)).toEqual(['منتظر جديد', 'منتظر قديم', 'مقبول جديد', 'مرفوض قديم']);
+  });
+
+  it('shows how many requests and reviews are waiting, each on its own tab, and nothing when none are', () => {
+    const { rerender } = render(<AdminPage {...{ ...props(), requests: [makeRequest()], pendingReviews: 3 }} />);
+    expect(screen.getByRole('button', { name: /^الطلبات/ })).toHaveTextContent('1');
+    expect(screen.getByRole('button', { name: /^التقييمات/ })).toHaveTextContent('3');
+    expect(screen.getByRole('button', { name: /^الحجوزات/ })).not.toHaveTextContent(/\d/);
+    rerender(<AdminPage {...props()} />);
+    expect(screen.getByRole('button', { name: /^التقييمات/ })).not.toHaveTextContent(/\d/);
+  });
+
+  it('passes the reviews tab a way to tell the page that a review changed', async () => {
+    const p = { ...props(), onReviewsChanged: vi.fn() };
+    render(<AdminPage {...p} />);
+    await goTo('التقييمات');
+    await userEvent.click(await screen.findByRole('button', { name: 'changed' }));
+    expect(p.onReviewsChanged).toHaveBeenCalledTimes(1);
   });
 
   it('tells the admin when an action fails, and still refreshes', async () => {
@@ -120,6 +161,7 @@ describe('AdminPage requests', () => {
     const p = { ...props(), requests: [makeRequest()] };
     render(<AdminPage {...p} />);
     await userEvent.click(screen.getByText('رفض'));
+    await userEvent.click(await screen.findByRole('button', { name: 'تأكيد' }));
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent('تعذّر تنفيذ العملية. حاول مرة أخرى.');
     expect(p.onRefresh).not.toHaveBeenCalled();   // refreshes once the admin has read it
@@ -140,6 +182,12 @@ describe('AdminPage requests', () => {
 });
 
 describe('AdminPage bookings', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 5, 15));   // Monday 15 June 2026
+  });
+  afterEach(() => vi.useRealTimers());
+
   const twoBookings = [
     makeBooking({ id: 'b2', date: '2026-09-01', event_name: 'ثاني', book_diwan: true }),
     makeBooking({ id: 'b1', date: '2026-07-01', event_name: 'أول' }),
@@ -159,6 +207,27 @@ describe('AdminPage bookings', () => {
     expect([...container.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['أول', 'ثاني']);
     expect(screen.getByText('الديوان')).toBeInTheDocument();
     expect(p.bookings[0]!.id).toBe('b2');
+  });
+
+  it('puts upcoming events first, soonest first, and the ones that have passed below under their own heading, dimmed', async () => {
+    const p = { ...props(), bookings: [
+      makeBooking({ id: 'p1', date: '2026-05-01', event_name: 'مضى قديم' }),
+      makeBooking({ id: 'u2', date: '2026-08-01', event_name: 'قادم بعيد' }),
+      makeBooking({ id: 'p2', date: '2026-06-14', event_name: 'مضى أمس' }),
+      makeBooking({ id: 'u1', date: '2026-06-15', event_name: 'اليوم' }),
+    ] };
+    const { container } = render(<AdminPage {...p} />);
+    await goTo('الحجوزات');
+    expect([...container.querySelectorAll('h3')].map(h => h.textContent)).toEqual(['اليوم', 'قادم بعيد', 'مضى أمس', 'مضى قديم']);
+    expect(screen.getByRole('heading', { name: 'مناسبات مضت' })).toBeInTheDocument();
+    const dim = (title: string) => screen.getByText(title).closest('.rounded-xl')!.className.includes('opacity-70');
+    expect([dim('اليوم'), dim('قادم بعيد'), dim('مضى أمس'), dim('مضى قديم')]).toEqual([false, false, true, true]);
+  });
+
+  it('has no heading for past events when there are none', async () => {
+    render(<AdminPage {...{ ...props(), bookings: twoBookings }} />);
+    await goTo('الحجوزات');
+    expect(screen.queryByRole('heading', { name: 'مناسبات مضت' })).toBeNull();
   });
 
   it('exports the bookings as a CSV file', async () => {
@@ -274,7 +343,8 @@ describe('AdminPage tabs and details', () => {
     render(<AdminPage {...{ ...props(), requests: [makeRequest()] }} />);
     expect(screen.getByRole('button', { name: 'رفض' })).toBeEnabled();
     await userEvent.click(screen.getByRole('button', { name: 'رفض' }));
-    expect(screen.getByRole('button', { name: 'رفض' })).toBeDisabled();
+    await userEvent.click(await screen.findByRole('button', { name: 'تأكيد' }));
+    expect(screen.getByRole('button', { name: '...' })).toBeDisabled();
     finish();
     await waitFor(() => expect(screen.getByRole('button', { name: 'رفض' })).toBeEnabled());
   });

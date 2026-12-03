@@ -46,6 +46,10 @@ describe('isPhone', () => {
   it('recognises an iPad that says it is a Mac, by its touch screen', () => {
     expect(isPhone(nav('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5), true)).toBe(true);
   });
+  it('needs real multi-touch to call an unnamed device a tablet, not a single touch point', () => {
+    expect(isPhone(nav('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 1), true)).toBe(false);
+    expect(isPhone(nav('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 2), true)).toBe(true);
+  });
   it('treats a computer as a computer, including one with a touch screen and a mouse', () => {
     expect(isPhone(nav('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120'), false)).toBe(false);
     expect(isPhone(nav('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120', 10), false)).toBe(false);

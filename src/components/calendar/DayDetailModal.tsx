@@ -39,7 +39,7 @@ export default function DayDetailModal({ day, bookings, dayOfWeek, islamicEvents
       aria-labelledby={titleId}
       onCancel={e => { e.preventDefault(); onClose(); }}
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}   // only the dimmed backdrop, not the card
-      className="m-0 mt-auto max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:m-auto sm:max-w-md"
+      className="m-0 mt-auto max-h-none w-full max-w-none overflow-visible bg-transparent p-0 backdrop:bg-black/40 backdrop:backdrop-blur-sm sm:m-auto sm:max-w-md"
     >
       <div className="flex max-h-[90dvh] w-full flex-col rounded-t-2xl border border-border bg-card text-foreground shadow-2xl animate-fade-in sm:rounded-2xl">
         {/* Header */}

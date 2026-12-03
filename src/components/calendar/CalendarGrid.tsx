@@ -9,7 +9,7 @@ import DayCell from './DayCell';
 import DayDetailModal, { type SelectedDay } from './DayDetailModal';
 import { normalizeSlot } from '@/lib/data';
 import { daySlots } from '@/lib/availability';
-import { BOOKED_PARTIAL, BOOKED_FULL, HOLIDAY_RING } from '@/lib/look';
+import { BOOKED_PARTIAL, BOOKED_FULL } from '@/lib/look';
 import SlotBars from '@/components/SlotBars';
 import type { Booking } from '@/types';
 import { getIslamicEvents } from '@/lib/islamicDates';
@@ -104,7 +104,6 @@ export default function CalendarGrid({ bookings }: { bookings: Booking[] }) {
           </div>
           <div className="hidden sm:block w-full border-t border-border/30" />
           <div className="flex items-center gap-1.5">
-            <span className={`w-4 h-4 rounded bg-background border border-border ${HOLIDAY_RING}`} />
             <span className="text-muted-foreground">مناسبة إسلامية: 🌙 رمضان والعيدان، 🕌 يوم عرفة</span>
           </div>
         </div>

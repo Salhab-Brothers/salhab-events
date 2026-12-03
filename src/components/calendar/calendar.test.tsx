@@ -48,13 +48,11 @@ describe('DayCell', () => {
     expect(screen.getByTitle('تعارض في الحجز')).toBeInTheDocument();
   });
 
-  it('decorates Islamic dates, but not when it is today', () => {
-    const { rerender } = render(<DayCell {...cellProps} day={new Date(2026, 4, 26)} dateStr="2026-05-26" />);
-    expect(screen.getByRole('button').className).toContain('ring-holiday');
+  it('marks an Islamic date with its emoji and name, and gives it no colour of its own', () => {
+    render(<DayCell {...cellProps} day={new Date(2026, 4, 26)} dateStr="2026-05-26" />);
     expect(screen.getByRole('button')).toHaveTextContent('🕌');
     expect(screen.getByRole('button')).toHaveAttribute('title', 'يوم عرفة');
-    rerender(<DayCell {...cellProps} day={new Date(2026, 4, 26)} dateStr="2026-05-26" isToday />);
-    expect(screen.getByRole('button').className).not.toContain('ring-holiday');
+    expect(screen.getByRole('button').className).not.toMatch(/ring-(?!primary)|violet|holiday/);
   });
 
   it('calls onClick', async () => {
@@ -434,15 +432,14 @@ describe('CalendarGrid details', () => {
     expect(within(june('24')).getByTitle('تعارض في الحجز')).toBeInTheDocument();
   });
 
-  it('explains the three states, the small bars and the holiday ring in the legend', () => {
+  it('explains the three states, the small bars and the holiday emoji in the legend', () => {
     const { container } = render(<CalendarGrid bookings={[]} />);
     const legend = container.firstElementChild!.firstElementChild!.firstElementChild!;
-    expect(legend.querySelectorAll('span.w-4')).toHaveLength(4);   // three states and one holiday ring, each with its swatch
+    expect(legend.querySelectorAll('span.w-4')).toHaveLength(3);   // the three states, each with its swatch
     for (const label of ['متاح', 'محجوز جزئياً', 'اليوم كاملاً', 'الأشرطة الصغيرة: ظهراً، عصراً، مساءً', 'مناسبة إسلامية', 'رمضان والعيدان', 'يوم عرفة']) {
       expect(legend.textContent).toContain(label);
     }
     expect([...legend.querySelectorAll('[data-slot]')].map(b => b.getAttribute('data-open'))).toEqual(['false', 'true', 'true']);   // the example bars
-    expect(legend.querySelector('.ring-holiday')).not.toBeNull();
   });
 
   it('writes the weekday names out in full for screen readers and short above the cells', () => {
@@ -452,3 +449,10 @@ describe('CalendarGrid details', () => {
   });
 });
 
+
+describe('DayDetailModal', () => {
+  it('never scrolls by itself while the card slides in (the card starts a few pixels low, which would show a scrollbar)', () => {
+    render(<DayDetailModal day={new Date(2026, 5, 20)} bookings={[]} dayOfWeek={6} islamicEvents={[]} onClose={() => {}} />);
+    expect(document.querySelector('dialog')!.className.split(/\s+/)).toContain('overflow-visible');
+  });
+});

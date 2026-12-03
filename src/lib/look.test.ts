@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
-import { BOOKING_STATUS, REQUEST_STATUS, SLOT_CHIP, DIWAN_CHIP, SUCCESS_BOX, HOLIDAY_RING, HOLIDAY_BOX, CHIP } from './look';
+import { BOOKING_STATUS, REQUEST_STATUS, SLOT_CHIP, DIWAN_CHIP, SUCCESS_BOX, HOLIDAY_BOX, CHIP } from './look';
 
 // The point of look.ts is that a colour means one thing everywhere. These tests keep it that way.
 const HUES = /\b(?:bg|text|border|ring)-(?:blue|sky|emerald|green|rose|orange|yellow|indigo|purple|pink)-\d/;
@@ -33,9 +33,9 @@ describe('look', () => {
     for (const cls of [SLOT_CHIP, DIWAN_CHIP, ...Object.values(BOOKING_STATUS), ...Object.values(REQUEST_STATUS)]) expect(cls).toContain(CHIP);
   });
 
-  it('uses one violet for every holiday', () => {
-    expect(HOLIDAY_RING).toContain('holiday');
-    expect(HOLIDAY_BOX).toContain('holiday');
+  it('gives a holiday no colour of its own', () => {
+    expect(HOLIDAY_BOX).not.toMatch(HUES);
+    expect(HOLIDAY_BOX).not.toMatch(/violet|holiday|primary|gold|destructive/);
   });
 });
 

@@ -45,7 +45,7 @@ export function DiwanCheckbox({ id, checked, onChange, hint }: {
         className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-primary"
       />
       <span className="font-body text-sm">
-        <span className="block font-medium">✅ احجز الديوان</span>
+        <span className="block font-medium">احجز الديوان</span>
         <span className="block text-muted-foreground">{hint}</span>
       </span>
     </label>

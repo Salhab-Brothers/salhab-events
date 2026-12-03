@@ -75,6 +75,7 @@ describe('after a failed review', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     renderWithQuery(<ReviewsPage />);
     await userEvent.type(screen.getByLabelText(/اسمك/), 'سارة');
+    expect(screen.queryByText('أكمل التحقق أعلاه لتفعيل زر الإرسال')).toBeNull();   // the stars come first
     await userEvent.click(document.querySelectorAll('form button[type="button"]')[4]!);
     const widget = screen.getByRole('button', { name: 'solve' });
     await userEvent.click(widget);
@@ -93,7 +94,9 @@ describe('captcha on the review form', () => {
 
     const send = screen.getByRole('button', { name: /إرسال التقييم/ });
     expect(send).toBeDisabled();
+    expect(screen.getByText('أكمل التحقق أعلاه لتفعيل زر الإرسال')).toBeInTheDocument();   // says why the button is off
     await userEvent.click(screen.getByRole('button', { name: 'solve' }));
+    expect(screen.queryByText('أكمل التحقق أعلاه لتفعيل زر الإرسال')).toBeNull();
     await userEvent.click(send);
 
     await screen.findByText(/شكراً/);

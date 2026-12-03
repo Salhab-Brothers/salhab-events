@@ -27,6 +27,7 @@ export default function Home() {
   const [initialized, setInitialized] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [hasReviews, setHasReviews] = useState(false);
+  const [pendingReviews, setPendingReviews] = useState(0);
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const mainRef = useRef<HTMLElement>(null);
 
@@ -58,11 +59,18 @@ export default function Home() {
 
   // The Reviews entry in the menu stays hidden until someone has an approved review to show.
   // (The page itself still opens from its address, so the first reviews can be collected.)
-  useEffect(() => {
-    entities.Review.list('-created_date', 50)
-      .then(rows => setHasReviews(rows.some(r => r.approved)))
-      .catch(() => setHasReviews(false));
-  }, [isAdmin]);
+  // It also counts the reviews still waiting for a decision; the database only lets an admin see those, so a visitor gets 0.
+  const loadReviewFlags = useCallback(() => {
+    entities.Review.list('-created_date', 200)
+      .then(rows => {
+        setHasReviews(rows.some(r => r.approved));
+        setPendingReviews(rows.filter(r => !r.approved).length);
+      })
+      .catch(() => { setHasReviews(false); setPendingReviews(0); });
+    // Stryker disable next-line ArrayDeclaration: the function uses only state setters, so it is the same function with or without a dependency
+  }, []);
+  // Signing in or out changes which rows the database returns, so ask again.
+  useEffect(() => { loadReviewFlags(); }, [loadReviewFlags, isAdmin]);
 
   const showPage = useCallback((page: PageId) => {
     setEditingBooking(null);
@@ -129,6 +137,8 @@ export default function Home() {
             editingBooking={editingBooking}
             onClearEdit={() => setEditingBooking(null)}
             onLogout={() => { signOutAdmin(); handlePageChange('calendar'); }}
+            pendingReviews={pendingReviews}
+            onReviewsChanged={loadReviewFlags}
           />
         );
     }

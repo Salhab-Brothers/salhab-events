@@ -26,10 +26,12 @@ vi.mock('./AdminPage', () => ({
   default: (p: {
     bookings: unknown[]; requests: unknown[]; editingBooking: { id: string } | null;
     onEditBooking: (b: ReturnType<typeof makeBooking>) => void; onClearEdit: () => void;
-    onLogout: () => void; onRefresh: () => void;
+    onLogout: () => void; onRefresh: () => void; pendingReviews: number; onReviewsChanged: () => void;
   }) => (
     <div>
       admin:{p.bookings.length}:{p.requests.length}:{p.editingBooking?.id ?? 'none'}
+      <span>waiting-reviews:{p.pendingReviews}</span>
+      <button onClick={p.onReviewsChanged}>reviews-changed</button>
       <button onClick={() => p.onEditBooking(makeBooking({ id: 'edit-me' }))}>edit</button>
       <button onClick={p.onClearEdit}>clear</button>
       <button onClick={p.onLogout}>logout</button>
@@ -41,6 +43,7 @@ vi.mock('./AdminPage', () => ({
 import Home from './Home';
 
 const nav = (label: string) => screen.getAllByText(label)[0]!;
+const reviewsEntries = () => screen.queryAllByRole('button', { name: 'التقييمات' });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -92,7 +95,6 @@ describe('Home: loading', () => {
 });
 
 describe('Home: the Reviews menu entry', () => {
-  const reviewsEntries = () => screen.queryAllByRole('button', { name: 'التقييمات' });
 
   it('is hidden until there is an approved review', async () => {
     Review.list.mockResolvedValue([]);
@@ -224,6 +226,58 @@ describe('Home: admin area', () => {
     expect(BookingRequest.list).toHaveBeenCalledWith('-created_date', 1000);
     await userEvent.click(nav('الإدارة'));
     expect(await screen.findByText(/admin:2:1:none/)).toBeInTheDocument();
+  });
+
+  it('counts the reviews waiting for a decision for the admin, and counts again when told a review changed', async () => {
+    adminState.isAdmin = true;
+    Review.list.mockResolvedValue([{ id: 'r1', approved: false }, { id: 'r2', approved: true }, { id: 'r3', approved: false }]);
+    render(<Home />);
+    await screen.findByText('calendar:2');
+    await userEvent.click(nav('الإدارة'));
+    expect(await screen.findByText('waiting-reviews:2')).toBeInTheDocument();
+    expect(Review.list).toHaveBeenCalledWith('-created_date', 200);
+    Review.list.mockResolvedValue([{ id: 'r2', approved: true }]);
+    await userEvent.click(screen.getByText('reviews-changed'));
+    expect(await screen.findByText('waiting-reviews:0')).toBeInTheDocument();
+  });
+
+  it('asks for the reviews again when someone signs in, since an admin is shown more of them', async () => {
+    const { rerender } = render(<Home />);
+    await screen.findByText('calendar:2');
+    const before = Review.list.mock.calls.length;
+    adminState.isAdmin = true;
+    rerender(<Home />);
+    await waitFor(() => expect(Review.list.mock.calls.length).toBeGreaterThan(before));
+  });
+
+  it('shows no Reviews entry before it knows there is an approved review', async () => {
+    Review.list.mockReturnValue(new Promise(() => {}));
+    render(<Home />);
+    await screen.findByText('calendar:2');
+    expect(reviewsEntries()).toHaveLength(0);
+  });
+
+  it('forgets what it knew about reviews when a later check fails', async () => {
+    adminState.isAdmin = true;
+    Review.list.mockResolvedValue([{ id: 'r1', approved: true }, { id: 'r2', approved: false }]);
+    render(<Home />);
+    await screen.findByText('calendar:2');
+    await waitFor(() => expect(reviewsEntries().length).toBeGreaterThan(0));
+    await userEvent.click(nav('الإدارة'));
+    expect(await screen.findByText('waiting-reviews:1')).toBeInTheDocument();
+    Review.list.mockRejectedValue(new Error('offline'));
+    await userEvent.click(screen.getByText('reviews-changed'));
+    expect(await screen.findByText('waiting-reviews:0')).toBeInTheDocument();
+    expect(reviewsEntries()).toHaveLength(0);
+  });
+
+  it('counts no waiting reviews if the load fails', async () => {
+    adminState.isAdmin = true;
+    Review.list.mockRejectedValue(new Error('offline'));
+    render(<Home />);
+    await screen.findByText('calendar:2');
+    await userEvent.click(nav('الإدارة'));
+    expect(await screen.findByText('waiting-reviews:0')).toBeInTheDocument();
   });
 
   it('edits a booking, clears the edit, and clears it when navigating away', async () => {

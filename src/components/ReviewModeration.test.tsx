@@ -21,10 +21,54 @@ beforeEach(() => {
 });
 
 describe('ReviewModeration', () => {
-  it('renders nothing while loading', () => {
+  it('says it is loading, and does not claim there is nothing yet', () => {
     Review.list.mockReturnValue(new Promise(() => {}));
+    render(<ReviewModeration />);
+    expect(screen.getByRole('status')).toHaveTextContent('جارٍ التحميل...');
+    expect(screen.queryByText('لا توجد تقييمات')).toBeNull();
+  });
+
+  it('puts what waits for a decision first, and keeps the order inside each group', async () => {
+    const p1 = makeReview({ id: 'p1', reviewer_name: 'منتظر ١', approved: false });
+    const p2 = makeReview({ id: 'p2', reviewer_name: 'منتظر ٢', approved: false });
+    const a1 = makeReview({ id: 'a1', reviewer_name: 'مقبول ١', approved: true });
+    Review.list.mockResolvedValue([a1, p1, makeReview({ id: 'a2', reviewer_name: 'مقبول ٢', approved: true }), p2]);
     const { container } = render(<ReviewModeration />);
-    expect(container).toBeEmptyDOMElement();
+    await screen.findByText('منتظر ١');
+    const names = [...container.querySelectorAll('.font-semibold')].map(n => n.textContent);
+    expect(names).toEqual(['منتظر ١', 'منتظر ٢', 'مقبول ١', 'مقبول ٢']);
+  });
+
+  it('tells the page after an approve or a delete, once the list has been reloaded', async () => {
+    const changed = vi.fn();
+    Review.list.mockResolvedValue([pending, approved]);
+    render(<ReviewModeration onChanged={changed} />);
+    await screen.findByText('منتظر');
+    expect(changed).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByText('قبول'));
+    await waitFor(() => expect(changed).toHaveBeenCalledTimes(1));
+    expect(Review.list).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the button as working while an approval is on its way, and announces an error', async () => {
+    let finish!: () => void;
+    Review.list.mockResolvedValue([pending]);
+    Review.update.mockReturnValueOnce(new Promise<void>(r => { finish = r; }));
+    render(<ReviewModeration />);
+    await userEvent.click(await screen.findByText('قبول'));
+    expect(screen.getByRole('button', { name: '...' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^حذف تقييم/ })).toBeDisabled();
+    finish();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'قبول' })).toBeEnabled());
+    Review.update.mockRejectedValueOnce(new Error('x'));
+    await userEvent.click(screen.getByText('قبول'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('تعذّر تنفيذ العملية');
+  });
+
+  it('announces a load error', async () => {
+    Review.list.mockRejectedValue(new Error('x'));
+    render(<ReviewModeration />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('تعذّر تحميل التقييمات');
   });
 
   it('shows an empty state', async () => {

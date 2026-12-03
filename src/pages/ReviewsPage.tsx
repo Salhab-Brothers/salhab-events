@@ -66,6 +66,8 @@ export default function ReviewsPage() {
   const { data: reviews = [], isLoading, isError, refetch } = useQuery({
     queryKey: ['reviews'],
     queryFn: () => entities.Review.list('-created_date', 200),
+    // The database client already tries a failed read four times; trying all of that again would keep a person waiting about 16 seconds.
+    retry: false,
   });
 
   const createMutation = useMutation({

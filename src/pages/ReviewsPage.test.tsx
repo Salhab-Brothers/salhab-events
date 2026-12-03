@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, waitFor, within, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import userEvent from '@/test/user';
 import { renderWithQuery } from '@/test/render';
 import { makeReview } from '@/test/factories';
@@ -201,6 +202,14 @@ describe('ReviewsPage details', () => {
     await userEvent.click(screen.getByRole('button', { name: 'إعادة المحاولة' }));
     expect(await screen.findByText('وصل')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('does not repeat a failed read on its own, since the database client has already tried it several times', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: 3, retryDelay: 1 } } });
+    Review.list.mockRejectedValue(new Error('offline'));
+    render(<QueryClientProvider client={client}><ReviewsPage /></QueryClientProvider>);
+    await screen.findByRole('alert');
+    expect(Review.list).toHaveBeenCalledTimes(1);
   });
 
   it('counts up to 200 reviews in the summary but lists only the newest 50', async () => {

@@ -3,14 +3,14 @@ import { format } from 'date-fns';
 import { formatFullDateStr } from '@/lib/levantineMonths';
 import { getIslamicEvents, getIslamicStyle } from '@/lib/islamicDates';
 import { dayState, type DayState, type DaySlot } from '@/lib/availability';
-import { HOLIDAY_RING } from '@/lib/look';
+import { BOOKED_PARTIAL, BOOKED_FULL, HOLIDAY_RING } from '@/lib/look';
 import SlotBars from '@/components/SlotBars';
 
 // Free days stay quiet so that the booked ones stand out; the gold is the hall's accent.
 const STATE_STYLES: Record<DayState, string> = {
   free:    'border border-transparent text-foreground/80 hover:bg-accent disabled:text-muted-foreground/50 disabled:hover:bg-transparent',
-  partial: 'bg-amber-100 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800/50 text-amber-900 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-amber-800/40',
-  full:    'bg-amber-700 border border-amber-700 text-white hover:bg-amber-800 dark:bg-amber-500 dark:border-amber-500 dark:text-amber-950 dark:hover:bg-amber-400',
+  partial: `${BOOKED_PARTIAL} hover:bg-gold/25`,
+  full:    `${BOOKED_FULL} hover:bg-gold/90`,
 };
 
 /** What is booked and what is open, in words: the same facts the three small bars show. */
@@ -84,7 +84,7 @@ export default function DayCell({ day, dateStr, slots, isToday, isFriSat, hasCon
       )}
 
       {/* The three time-of-day slots: the dark ones are taken, so a booking never depends on colour alone */}
-      {state !== 'free' && <SlotBars slots={slots} className="absolute inset-x-0 bottom-[3px] mx-auto w-fit" />}
+      {state !== 'free' && <SlotBars slots={slots} className={`absolute inset-x-0 bottom-[3px] mx-auto w-fit ${state === 'partial' ? 'text-gold' : ''}`} />}
     </button>
   );
 }

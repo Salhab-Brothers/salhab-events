@@ -6,58 +6,61 @@
 
 @layer base {
   :root {
-    --background: 36 33% 97%;
-    --foreground: 20 14% 12%;
-    --card: 36 25% 99%;
-    --card-foreground: 20 14% 12%;
-    --popover: 36 25% 99%;
-    --popover-foreground: 20 14% 12%;
+    /* Brass and night: parchment by day, deep teal-black by night, brass for what is booked, teal for the brand.
+       src/lib/paper.ts repeats the light values for the pictures; paper.test.ts keeps the two in step. */
+    --background: 45 25% 95%;
+    --foreground: 160 20% 10%;
+    --card: 45 25% 98%;
+    --card-foreground: 160 20% 10%;
+    --popover: 45 25% 98%;
+    --popover-foreground: 160 20% 10%;
     --primary: 183 98% 22%;
     --primary-foreground: 0 0% 98%;
-    --secondary: 36 30% 93%;
-    --secondary-foreground: 20 14% 20%;
-    --muted: 36 20% 93%;
-    --muted-foreground: 20 10% 36%;
-    --accent: 36 40% 90%;
-    --accent-foreground: 20 14% 12%;
+    --secondary: 45 20% 90%;
+    --secondary-foreground: 160 20% 15%;
+    --muted: 45 15% 91%;
+    --muted-foreground: 160 8% 36%;
+    --accent: 45 22% 87%;
+    --accent-foreground: 160 20% 10%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
-    --border: 36 20% 88%;
-    --input: 36 20% 88%;
+    --border: 45 15% 83%;
+    --input: 45 15% 83%;
     --ring: 183 98% 22%;
     --radius: 0.75rem;
 
-    /* Custom app tokens */
-    /* The hall's gold: what is booked (see src/lib/look.ts) */
-    --gold: 26 90% 37%;
+    /* The hall's brass: what is booked (see src/lib/look.ts) */
+    --gold: 43 80% 30%;
+    --gold-foreground: 0 0% 100%;   /* text on solid brass */
 
     --font-heading: 'Cairo Variable', sans-serif;
     --font-body: 'Cairo Variable', sans-serif;
   }
 
   .dark {
-    --background: 20 14% 8%;
-    --foreground: 36 25% 93%;
-    --card: 20 12% 11%;
-    --card-foreground: 36 25% 93%;
-    --popover: 20 12% 11%;
-    --popover-foreground: 36 25% 93%;
+    --background: 195 30% 7%;
+    --foreground: 45 20% 92%;
+    --card: 195 28% 10%;
+    --card-foreground: 45 20% 92%;
+    --popover: 195 28% 10%;
+    --popover-foreground: 45 20% 92%;
     /* Lighter teal with dark text: white on the old 38% teal was about 3:1, below the 4.5:1 AA minimum. */
     --primary: 183 65% 42%;
-    --primary-foreground: 20 14% 8%;
-    --secondary: 20 12% 16%;
-    --secondary-foreground: 36 25% 85%;
-    --muted: 20 10% 15%;
-    --muted-foreground: 36 15% 55%;
-    --accent: 20 12% 18%;
-    --accent-foreground: 36 25% 90%;
+    --primary-foreground: 195 30% 7%;
+    --secondary: 195 24% 15%;
+    --secondary-foreground: 45 20% 85%;
+    --muted: 195 22% 13%;
+    --muted-foreground: 45 10% 58%;
+    --accent: 195 24% 17%;
+    --accent-foreground: 45 20% 90%;
     --destructive: 0 62% 40%;
     --destructive-foreground: 0 0% 98%;
-    --border: 20 10% 20%;
-    --input: 20 10% 20%;
+    --border: 195 20% 19%;
+    --input: 195 20% 19%;
     --ring: 183 65% 42%;
 
-    --gold: 38 92% 50%;
+    --gold: 43 85% 58%;
+    --gold-foreground: 195 30% 7%;
   }
 }
 

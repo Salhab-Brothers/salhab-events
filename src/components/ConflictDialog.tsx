@@ -1,3 +1,4 @@
+import { GOLD_NOTICE } from '@/lib/look';
 // Stryker disable StringLiteral: the strings here are CSS classes and wording, which the screenshot and browser tests cover
 import { AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -17,8 +18,8 @@ export default function ConflictDialog({ conflicts, onOverride, onCancel }: Conf
       <div role="alertdialog" aria-modal="true" aria-labelledby="conflict-title" className="bg-card border border-border rounded-2xl shadow-2xl w-full max-w-md animate-fade-in">
         {/* Header */}
         <div className="flex items-center gap-3 px-6 py-5 border-b border-border">
-          <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center shrink-0">
-            <AlertTriangle size={20} className="text-amber-700 dark:text-amber-400" />
+          <div className="w-10 h-10 rounded-full bg-gold/15 flex items-center justify-center shrink-0">
+            <AlertTriangle size={20} className="text-gold" />
           </div>
           <div>
             <h2 id="conflict-title" className="font-heading font-bold text-lg text-foreground">تعارض في الحجز</h2>
@@ -29,7 +30,7 @@ export default function ConflictDialog({ conflicts, onOverride, onCancel }: Conf
         {/* Conflicting events */}
         <div className="px-6 py-4 space-y-2.5">
           {conflicts.map((c, i) => (
-            <div key={i} className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 rounded-xl p-3.5">
+            <div key={i} className={`${GOLD_NOTICE} rounded-xl p-3.5`}>
               <p className="font-heading font-bold text-foreground text-sm">{c.event_name}</p>
               <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 font-body text-xs text-muted-foreground">
                 <span>{c.date && formatFullDateStr(c.date)}</span>
@@ -52,7 +53,7 @@ export default function ConflictDialog({ conflicts, onOverride, onCancel }: Conf
           </Button>
           <Button
             type="button"
-            className="flex-1 font-body bg-amber-700 hover:bg-amber-800 text-white"
+            className="flex-1 font-body bg-gold hover:bg-gold/90 text-gold-foreground"
             onClick={onOverride}
           >
             تجاهل والحفظ

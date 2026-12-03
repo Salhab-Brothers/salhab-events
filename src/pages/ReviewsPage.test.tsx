@@ -112,7 +112,7 @@ describe('ReviewsPage', () => {
 });
 
 describe('ReviewsPage details', () => {
-  const filled = (el: Element) => el.querySelectorAll('.fill-amber-400').length;
+  const filled = (el: Element) => el.querySelectorAll('.fill-gold').length;
 
   it('shows no summary and no failure message before there is anything to report', async () => {
     const { container } = renderWithQuery(<ReviewsPage />);
@@ -144,7 +144,7 @@ describe('ReviewsPage details', () => {
     expect(await screen.findByText('3.8')).toBeInTheDocument();                 // 15 / 4 = 3.75
     expect(screen.getByText('4 تقييم')).toBeInTheDocument();
     expect(screen.getAllByRole('img', { name: '4 / 5' }).length).toBeGreaterThan(0);   // 3.75 rounds to 4 stars
-    const bars = [...container.querySelectorAll<HTMLElement>('.bg-amber-400.rounded-full')].map(b => b.style.width);
+    const bars = [...container.querySelectorAll<HTMLElement>('.bg-gold.rounded-full')].map(b => b.style.width);
     expect(bars).toEqual(['50%', '25%', '0%', '0%', '25%']);                    // rows for 5, 4, 3, 2, 1 stars
     const counts = [...container.querySelectorAll('.w-4.text-center')].map(c => c.textContent);
     expect(counts).toEqual(['5', '2', '4', '1', '3', '0', '2', '0', '1', '1']);   // label and count of each row

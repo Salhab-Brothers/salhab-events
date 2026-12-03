@@ -108,21 +108,22 @@ describe('DayCell names', () => {
 
 describe('DayCell look', () => {
   const classes = () => screen.getByRole('button').className;
+  const has = (c: string) => classes().split(/\s+/).includes(c);
 
   it('keeps a free day quiet: no fill, no gold, no small bars', () => {
     render(<DayCell {...cellProps} />);
-    expect(classes()).not.toContain('bg-amber');
+    expect(classes()).not.toContain('bg-gold');
     expect(classes()).toContain('border-transparent');
     expect(screen.getByRole('button').querySelector('[data-slot]')).toBeNull();
   });
 
   it('gives a partly booked day a soft gold fill and a full day a solid one', () => {
     const { rerender } = render(<DayCell {...cellProps} slots={slotsWith('lunch')} />);
-    expect(classes()).toContain('bg-amber-100');
-    expect(classes()).not.toContain('bg-amber-700');
+    expect(has('bg-gold/15')).toBe(true);
+    expect(has('bg-gold')).toBe(false);
     rerender(<DayCell {...cellProps} slots={slotsWith('full')} />);
-    expect(classes()).toContain('bg-amber-700');
-    expect(classes()).not.toContain('bg-amber-100');
+    expect(has('bg-gold')).toBe(true);
+    expect(has('bg-gold/15')).toBe(false);
   });
 
   it('shows the three slots as small bars in time order, the taken ones marked', () => {
@@ -342,7 +343,7 @@ describe('CalendarGrid details', () => {
   const at = (monthLabel: RegExp, n: string) =>
     within(screen.getByText(monthLabel).parentElement!).getByText(n).closest('button')!;
   const june = (n: string) => at(/حزيران، 6/, n);
-  const looks = (el: HTMLElement) => el.className.includes('bg-amber-700') ? 'full' : el.className.includes('bg-amber-100') ? 'partial' : 'free';
+  const looks = (el: HTMLElement) => el.classList.contains('bg-gold') ? 'full' : el.classList.contains('bg-gold/15') ? 'partial' : 'free';
   const bars = (el: HTMLElement) => [...el.querySelectorAll('[data-slot]')].map(b => (b.getAttribute('data-open') === 'true' ? 'open' : 'taken'));
 
   const week = [

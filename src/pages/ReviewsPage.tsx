@@ -15,7 +15,7 @@ import { honeypotTripped } from '@/lib/honeypot';
 import { captchaSiteKey, sendPublic } from '@/lib/publicSubmit';
 
 const starClass = (filled: boolean) =>
-  filled ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/40';
+  filled ? 'fill-gold text-gold' : 'text-muted-foreground/40';
 
 /** Read-only stars (a rating that was already given). */
 function StarDisplay({ value }: { value: number }) {
@@ -104,7 +104,7 @@ export default function ReviewsPage() {
       {reviews.length > 0 && (
         <div className="bg-card border border-border/50 rounded-2xl p-4 sm:p-5 mb-6 flex items-center gap-4 sm:gap-6 shadow-sm">
           <div className="text-center">
-            <p className="font-heading font-bold text-4xl text-amber-700">{avgRating.toFixed(1)}</p>
+            <p className="font-heading font-bold text-4xl text-gold">{avgRating.toFixed(1)}</p>
             <StarDisplay value={Math.round(avgRating)} />
             <p className="text-xs font-body text-muted-foreground mt-1">{reviews.length} تقييم</p>
           </div>
@@ -115,9 +115,9 @@ export default function ReviewsPage() {
               return (
                 <div key={s} className="flex items-center gap-2">
                   <span className="text-xs font-body text-muted-foreground w-4 text-center">{s}</span>
-                  <Star size={10} className="fill-amber-400 text-amber-400 shrink-0" />
+                  <Star size={10} className="fill-gold text-gold shrink-0" />
                   <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
-                    <div className="h-full bg-amber-400 rounded-full transition-[width]" style={{ width: `${pct}%` }} />
+                    <div className="h-full bg-gold rounded-full transition-[width]" style={{ width: `${pct}%` }} />
                   </div>
                   <span className="text-xs font-body text-muted-foreground w-4 text-center">{count}</span>
                 </div>

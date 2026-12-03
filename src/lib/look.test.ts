@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { readdirSync, readFileSync } from 'node:fs';
 import { BOOKING_STATUS, REQUEST_STATUS, SLOT_CHIP, DIWAN_CHIP, SUCCESS_BOX, HOLIDAY_RING, HOLIDAY_BOX, CHIP } from './look';
 
 // The point of look.ts is that a colour means one thing everywhere. These tests keep it that way.
@@ -35,5 +36,18 @@ describe('look', () => {
   it('uses one violet for every holiday', () => {
     expect(HOLIDAY_RING).toContain('violet');
     expect(HOLIDAY_BOX).toContain('violet');
+  });
+});
+
+// One palette everywhere: a colour comes from a token in src/index.css (or src/lib/paper.ts for the pictures),
+// never from a fixed Tailwind hue or a hex written into a component.
+describe('no colour of its own in a component', () => {
+  const sources = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(e =>
+    e.isDirectory() ? sources(`${dir}/${e.name}`) : /\.(tsx?)$/.test(e.name) && !/\.test\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : []);
+  const files = sources('src').filter(f => !f.endsWith('src/lib/paper.ts') && !f.includes('/test/'));
+
+  it('has no amber, hex or rgb colour outside the palette files', () => {
+    const offenders = files.filter(f => /\b(?:bg|text|border|ring|fill|stroke)-amber-\d|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])|rgba?\(/.test(readFileSync(f, 'utf8')));
+    expect(offenders).toEqual([]);
   });
 });

@@ -5,6 +5,7 @@ import { Download, RefreshCw, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TIME_SLOT_LABELS, normalizeSlot } from '@/lib/data';
 import { slotsTakenBy } from '@/lib/availability';
+import { PAPER, paint } from '@/lib/paper';
 import html2canvas from 'html2canvas';
 import type { Booking } from '@/types';
 
@@ -79,7 +80,7 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
       scale: 4,
       useCORS: true,
       allowTaint: false,
-      backgroundColor: '#fdf8f0',
+      backgroundColor: paint(PAPER.card),
       imageTimeout: 0,
       onclone: (doc: Document) => {
         const el = doc.querySelector<HTMLElement>('[data-printable]');
@@ -176,45 +177,45 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
             fontFamily: "'Tahoma', 'Arial', sans-serif",
             WebkitFontSmoothing: 'antialiased',
             MozOsxFontSmoothing: 'grayscale',
-            background: 'linear-gradient(135deg, #fdf8f0 0%, #f5ede0 100%)',
+            background: `linear-gradient(135deg, ${paint(PAPER.card)} 0%, ${paint(PAPER.background)} 100%)`,
             padding: '56px 48px',
             borderRadius: '16px',
             maxWidth: `${CARD_WIDTH}px`,
             width: `${CARD_WIDTH}px`,
             transform: `scale(${fit.scale})`,
             transformOrigin: 'top right',
-            border: '2px solid #e8d8c0',
+            border: `2px solid ${paint(PAPER.border)}`,
             boxSizing: 'border-box',
           }}
         >
           {/* Header */}
-          <div style={{ textAlign: 'center', marginBottom: '36px', borderBottom: '3px solid #c8a96e', paddingBottom: '28px' }}>
-            <p data-canvas-font="1" style={{ fontFamily: CANVAS_FONT, fontSize: '16px', color: '#8a7060', marginBottom: '8px' }}>
+          <div style={{ textAlign: 'center', marginBottom: '36px', borderBottom: `3px solid ${paint(PAPER.gold, 0.6)}`, paddingBottom: '28px' }}>
+            <p data-canvas-font="1" style={{ fontFamily: CANVAS_FONT, fontSize: '16px', color: paint(PAPER.mutedForeground), marginBottom: '8px' }}>
               نظام حجوزات
             </p>
-            <h1 data-canvas-font="1" style={{ fontFamily: CANVAS_FONT, fontSize: '42px', fontWeight: '800', color: '#1a3a3a', margin: '0 0 8px' }}>
+            <h1 data-canvas-font="1" style={{ fontFamily: CANVAS_FONT, fontSize: '42px', fontWeight: '800', color: paint(PAPER.foreground), margin: '0 0 8px' }}>
               أفراح آل سلهب
             </h1>
-            <p style={{ fontSize: '18px', color: '#8a7060', margin: 0 }}>
+            <p style={{ fontSize: '18px', color: paint(PAPER.mutedForeground), margin: 0 }}>
               جدول المناسبات القادمة - {today.getDate()} {LEVANTINE_MONTHS[today.getMonth()]}، {today.getMonth() + 1} / {today.getFullYear()}
             </p>
           </div>
 
           {/* Events list */}
           {upcoming.length === 0 ? (
-            <p style={{ textAlign: 'center', color: '#8a7060', fontSize: '20px', padding: '48px 0' }}>لا توجد مناسبات قادمة</p>
+            <p style={{ textAlign: 'center', color: paint(PAPER.mutedForeground), fontSize: '20px', padding: '48px 0' }}>لا توجد مناسبات قادمة</p>
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
-                <tr style={{ background: '#e8d8c0' }}>
+                <tr style={{ background: paint(PAPER.secondary) }}>
                   {['اليوم', 'التاريخ', 'المناسبة', 'وقت', 'الديوان'].map(h => (
                     <th key={h} style={{
                       padding: '14px 16px',
                       fontSize: '16px',
                       fontWeight: '700',
-                      color: '#5a3e2a',
+                      color: paint(PAPER.foreground),
                       textAlign: 'right',
-                      borderBottom: '2px solid #c8a96e',
+                      borderBottom: `2px solid ${paint(PAPER.gold, 0.6)}`,
                     }}>{h}</th>
                   ))}
                 </tr>
@@ -225,19 +226,19 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
                   const dow = d.getDay();
                   const isFriSat = dow === 5 || dow === 6;
                   return (
-                    <tr key={b.id} style={{ background: i % 2 === 0 ? 'transparent' : 'rgba(200,169,110,0.08)' }}>
-                      <td style={{ padding: '12px 16px', fontSize: '17px', color: isFriSat ? '#0d5555' : '#3a2a1a', fontWeight: isFriSat ? '700' : '500', borderBottom: '2px solid #e8d8c0', whiteSpace: 'nowrap' }}>{WEEKDAY_AR[dow]}</td>
-                      <td style={{ padding: '12px 16px', fontSize: '17px', color: '#5a3e2a', borderBottom: '2px solid #e8d8c0', whiteSpace: 'nowrap', direction: 'ltr', textAlign: 'right' }}>{format(d, 'dd/MM/yyyy')}</td>
-                      <td style={{ padding: '12px 16px', fontSize: '18px', fontWeight: '700', color: '#1a2a2a', borderBottom: '2px solid #e8d8c0' }}>{b.event_name}</td>
-                      <td style={{ padding: '12px 16px', fontSize: '16px', color: '#3a2a1a', borderBottom: '2px solid #e8d8c0', whiteSpace: 'nowrap', fontWeight: '600' }}>
+                    <tr key={b.id} style={{ background: i % 2 === 0 ? 'transparent' : paint(PAPER.gold, 0.06) }}>
+                      <td style={{ padding: '12px 16px', fontSize: '17px', color: isFriSat ? paint(PAPER.primary) : paint(PAPER.foreground), fontWeight: isFriSat ? '700' : '500', borderBottom: `2px solid ${paint(PAPER.border)}`, whiteSpace: 'nowrap' }}>{WEEKDAY_AR[dow]}</td>
+                      <td style={{ padding: '12px 16px', fontSize: '17px', color: paint(PAPER.foreground), borderBottom: `2px solid ${paint(PAPER.border)}`, whiteSpace: 'nowrap', direction: 'ltr', textAlign: 'right' }}>{format(d, 'dd/MM/yyyy')}</td>
+                      <td style={{ padding: '12px 16px', fontSize: '18px', fontWeight: '700', color: paint(PAPER.foreground), borderBottom: `2px solid ${paint(PAPER.border)}` }}>{b.event_name}</td>
+                      <td style={{ padding: '12px 16px', fontSize: '16px', color: paint(PAPER.foreground), borderBottom: `2px solid ${paint(PAPER.border)}`, whiteSpace: 'nowrap', fontWeight: '600' }}>
                         {TIME_SLOT_LABELS[b.time_slot]}
-                        <span style={{ display: 'flex', gap: '3px', marginTop: '5px', color: '#b45309' }}>
+                        <span style={{ display: 'flex', gap: '3px', marginTop: '5px', color: paint(PAPER.gold) }}>
                           {slotsTakenBy(normalizeSlot(b.time_slot)).map(s => (
                             <span key={s.value} data-slot={s.value} data-open={s.open} style={{ width: '14px', height: '4px', borderRadius: '2px', background: 'currentColor', opacity: s.open ? 0.25 : 1 }} />
                           ))}
                         </span>
                       </td>
-                      <td style={{ padding: '12px 16px', fontSize: '18px', textAlign: 'center', borderBottom: '2px solid #e8d8c0' }}>{b.book_diwan ? <span style={{ color: '#0a5c60', fontWeight: '700' }}>نعم</span> : '-'}</td>
+                      <td style={{ padding: '12px 16px', fontSize: '18px', textAlign: 'center', borderBottom: `2px solid ${paint(PAPER.border)}` }}>{b.book_diwan ? <span style={{ color: paint(PAPER.primary), fontWeight: '700' }}>نعم</span> : '-'}</td>
                     </tr>
                   );
                 })}
@@ -246,8 +247,8 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
           )}
 
           {/* Footer */}
-          <div style={{ textAlign: 'center', marginTop: '32px', paddingTop: '20px', borderTop: '2px solid #c8a96e' }}>
-            <p style={{ fontSize: '14px', color: '#a08060', margin: 0 }}>
+          <div style={{ textAlign: 'center', marginTop: '32px', paddingTop: '20px', borderTop: `2px solid ${paint(PAPER.gold, 0.6)}` }}>
+            <p style={{ fontSize: '14px', color: paint(PAPER.mutedForeground), margin: 0 }}>
               نظام حجوزات آل سلهب - تم الإنشاء بتاريخ {format(today, 'yyyy/MM/dd')}
             </p>
           </div>

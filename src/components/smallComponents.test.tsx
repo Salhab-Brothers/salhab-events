@@ -111,7 +111,7 @@ describe('PageNotFound', () => {
 describe('IslamicDateWarning colours', () => {
   it.each(['2026-02-17', '2026-05-26', '2026-03-19', '2026-05-27'])('uses the one holiday colour on %s, whichever holiday it is', (date) => {
     const { container } = render(<IslamicDateWarning dateStr={date} />);
-    expect(container.firstElementChild!.className).toContain('bg-violet-50');
+    expect(container.firstElementChild!.className).toContain('bg-holiday/10');
   });
 });
 
@@ -121,7 +121,7 @@ describe('ConflictDialog dates', () => {
       makeBooking({ event_name: 'زفاف أ', date: '2026-05-01', time_slot: 'wedding' }),
       makeBooking({ id: 'b2', event_name: 'غداء ب', date: '', time_slot: 'lunch' }),
     ]} onOverride={vi.fn()} onCancel={vi.fn()} />);
-    const rows = [...document.querySelectorAll('.bg-amber-50')];
+    const rows = [...document.querySelectorAll('.bg-gold\\/10')];
     expect(rows[0]!.querySelectorAll('span')[0]!.textContent).toMatch(/2026/);
     expect(rows[1]!.querySelectorAll('span')[0]!.textContent).toBe('');
   });
@@ -165,8 +165,8 @@ describe('SummaryBar colours', () => {
 describe('ConflictDialog colours', () => {
   it('uses the gold of "taken" for the clash, not a colour of its own', () => {
     const { container } = render(<ConflictDialog conflicts={[makeBooking({ event_name: 'أ' })]} onOverride={vi.fn()} onCancel={vi.fn()} />);
-    expect(container.innerHTML).toContain('bg-amber-700');
-    expect(container.innerHTML).not.toMatch(/orange/);
+    expect(container.innerHTML).toContain('bg-gold');
+    expect(container.innerHTML).not.toMatch(/orange|amber/);
   });
 });
 

@@ -255,7 +255,7 @@ export default function AdminPage({ bookings, requests, onRefresh, onEditBooking
                     <h3 className="font-heading font-bold text-base text-foreground">{booking.event_name}</h3>
                     <span className={SLOT_CHIP}>
                       {TIME_SLOT_LABELS[booking.time_slot]}
-                      <SlotBars slots={slotsTakenBy(normalizeSlot(booking.time_slot))} bar="h-1 w-2.5" />
+                      <SlotBars slots={slotsTakenBy(normalizeSlot(booking.time_slot))} bar="h-1 w-2.5" className="text-gold" />
                     </span>
                     {booking.book_diwan && <span className={DIWAN_CHIP}>الديوان</span>}
                   </div>

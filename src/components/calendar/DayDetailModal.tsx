@@ -102,7 +102,7 @@ export default function DayDetailModal({ day, bookings, dayOfWeek, islamicEvents
                   <div className="flex items-center gap-2">
                     <Clock size={14} className="text-primary/70 shrink-0" />
                     <span>{TIME_SLOT_LABELS[booking.time_slot]}</span>
-                    <SlotBars slots={slotsTakenBy(normalizeSlot(booking.time_slot))} bar="h-1 w-3" />
+                    <SlotBars slots={slotsTakenBy(normalizeSlot(booking.time_slot))} bar="h-1 w-3" className="text-gold" />
                   </div>
                   <div className="flex items-center gap-2">
                     <User size={14} className="text-primary/70 shrink-0" />

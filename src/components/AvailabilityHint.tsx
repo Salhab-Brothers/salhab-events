@@ -1,3 +1,4 @@
+import { GOLD_NOTICE } from '@/lib/look';
 // Stryker disable StringLiteral: the strings here are CSS classes and wording, which the screenshot and browser tests cover
 import { CalendarCheck, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -32,7 +33,7 @@ export default function AvailabilityHint({ bookings, date, slot, today, onPick }
   const slots = freeSlots(bookings, date);
   const days = slots.length ? [] : nextFreeDays(bookings, date, 3);
   return (
-    <div role="status" className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-3 font-body text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-200">
+    <div role="status" className={`space-y-2 rounded-xl ${GOLD_NOTICE} p-3 font-body text-sm`}>
       <p className="flex items-start gap-2"><TriangleAlert size={16} className="mt-0.5 shrink-0" />
         هذا الوقت محجوز في هذا اليوم. يمكنك إرسال الطلب وستراجعه الإدارة، أو اختيار موعد آخر.</p>
       {slots.length > 0 && (

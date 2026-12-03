@@ -9,7 +9,7 @@ import DayCell from './DayCell';
 import DayDetailModal, { type SelectedDay } from './DayDetailModal';
 import { normalizeSlot } from '@/lib/data';
 import { daySlots } from '@/lib/availability';
-import { HOLIDAY_RING } from '@/lib/look';
+import { BOOKED_PARTIAL, BOOKED_FULL, HOLIDAY_RING } from '@/lib/look';
 import SlotBars from '@/components/SlotBars';
 import type { Booking } from '@/types';
 import { getIslamicEvents } from '@/lib/islamicDates';
@@ -90,8 +90,8 @@ export default function CalendarGrid({ bookings }: { bookings: Booking[] }) {
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-body">
           {[
             { label: 'متاح',          cls: 'border border-border' },
-            { label: 'محجوز جزئياً',  cls: 'bg-amber-100 border border-amber-200 dark:bg-amber-900/30 dark:border-amber-800/50' },
-            { label: 'اليوم كاملاً',  cls: 'bg-amber-700 border border-amber-700 dark:bg-amber-500 dark:border-amber-500' },
+            { label: 'محجوز جزئياً',  cls: BOOKED_PARTIAL },
+            { label: 'اليوم كاملاً',  cls: BOOKED_FULL },
           ].map(({ label, cls }) => (
             <div key={label} className="flex items-center gap-1.5">
               <span className={`w-4 h-4 rounded ${cls}`} />
@@ -99,7 +99,7 @@ export default function CalendarGrid({ bookings }: { bookings: Booking[] }) {
             </div>
           ))}
           <div className="flex items-center gap-1.5">
-            <SlotBars className="text-amber-900 dark:text-amber-200" slots={[{ value: 'lunch', label: '', open: false }, { value: 'afternoon', label: '', open: true }, { value: 'wedding', label: '', open: true }]} />
+            <SlotBars className="text-gold" slots={[{ value: 'lunch', label: '', open: false }, { value: 'afternoon', label: '', open: true }, { value: 'wedding', label: '', open: true }]} />
             <span className="text-muted-foreground">الأشرطة الصغيرة: ظهراً، عصراً، مساءً (الداكن محجوز)</span>
           </div>
           <div className="hidden sm:block w-full border-t border-border/30" />

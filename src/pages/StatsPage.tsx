@@ -129,7 +129,7 @@ export default function StatsPage({ bookings }: { bookings: Booking[] }) {
                       <div className="mb-1 flex items-center justify-between gap-2 font-body text-sm">
                         <span className="flex items-center gap-2 text-foreground">
                           {s.name}
-                          <SlotBars slots={slotsTakenBy(s.slot)} bar="h-1 w-2.5" className="text-muted-foreground" />
+                          <SlotBars slots={slotsTakenBy(s.slot)} bar="h-1 w-2.5" className="text-gold" />
                         </span>
                         <span className="text-muted-foreground">{s.value} ({share.toFixed(0)}%)</span>
                       </div>

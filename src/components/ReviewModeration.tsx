@@ -48,7 +48,7 @@ export default function ReviewModeration() {
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1">
               <span className="font-body font-semibold text-sm">{r.reviewer_name}</span>
-              <span className="flex items-center gap-0.5 text-amber-500 text-xs"><Star size={11} className="fill-amber-400" />{r.rating}</span>
+              <span className="flex items-center gap-0.5 text-gold text-xs"><Star size={11} className="fill-gold" />{r.rating}</span>
               {!r.approved && (
                 <span className={REQUEST_STATUS.pending}>بانتظار المراجعة</span>
               )}

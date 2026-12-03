@@ -3,7 +3,7 @@ import { format } from 'date-fns';
 import { formatFullDateStr } from '@/lib/levantineMonths';
 import { getIslamicEvents, getIslamicStyle } from '@/lib/islamicDates';
 import { dayState, type DayState, type DaySlot } from '@/lib/availability';
-import { BOOKED_PARTIAL, BOOKED_FULL } from '@/lib/look';
+import { BOOKED_PARTIAL, BOOKED_FULL, HOLIDAY_RING } from '@/lib/look';
 import SlotBars from '@/components/SlotBars';
 
 // Free days stay quiet so that the booked ones stand out; the gold is the hall's accent.
@@ -62,6 +62,7 @@ export default function DayCell({ day, dateStr, slots, isToday, isFriSat, hasCon
         ${STATE_STYLES[state]}
         ${isFriSat && state === 'free' ? 'ring-1 ring-primary/20' : ''}
         ${isToday ? 'ring-2 ring-primary ring-offset-1 ring-offset-background font-bold' : ''}
+        ${islamicStyle && !isToday ? HOLIDAY_RING : ''}
       `}
       title={islamicEvents.map(e => e.label).join(' | ') || dateStr}
       data-date={dateStr}

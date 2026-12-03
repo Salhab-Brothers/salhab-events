@@ -16,6 +16,7 @@ export async function newerBuildExists(doc: Document = document, get: typeof fet
   try {
     const res = await get('/', { cache: 'no-store' });
     if (!res.ok) return false;
+    // Stryker disable next-line OptionalChaining: no match would throw here and be caught below, which also answers false
     const theirs = SCRIPT.exec(await res.text())?.[1];
     return !!theirs && path(theirs) !== path(mine);
   } catch {
@@ -29,8 +30,12 @@ const hasUnsavedInput = (doc: Document) =>
     el => el.type !== 'hidden' && el.type !== 'checkbox' && el.type !== 'radio' && el.value !== '',
   );
 
-export function reloadWhenStale(reload: () => void = () => window.location.reload()): void {
-  if (!import.meta.env.PROD) return;
+/** The page's own reload, a function of its own so that a test can stand in for it. */
+export const reloadPage = () => window.location.reload();
+
+/** Starts the checks and returns a function that stops them. */
+export function reloadWhenStale(reload: () => void = reloadPage): () => void {
+  if (!import.meta.env.PROD) return () => {};
   let last = 0;
   const check = async () => {
     const now = Date.now();
@@ -40,5 +45,7 @@ export function reloadWhenStale(reload: () => void = () => window.location.reloa
     if (await newerBuildExists()) reload();
   };
   void check();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void check(); });
+  const onVisible = () => { if (document.visibilityState === 'visible') void check(); };
+  document.addEventListener('visibilitychange', onVisible);
+  return () => document.removeEventListener('visibilitychange', onVisible);
 }

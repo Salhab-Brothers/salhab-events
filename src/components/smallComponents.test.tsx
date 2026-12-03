@@ -109,9 +109,9 @@ describe('PageNotFound', () => {
 });
 
 describe('IslamicDateWarning colours', () => {
-  it.each(['2026-02-17', '2026-05-26', '2026-03-19', '2026-05-27'])('uses the same neutral box on %s, whichever holiday it is', (date) => {
+  it.each(['2026-02-17', '2026-05-26', '2026-03-19', '2026-05-27'])('uses the one holiday colour on %s, whichever holiday it is', (date) => {
     const { container } = render(<IslamicDateWarning dateStr={date} />);
-    expect(container.firstElementChild!.className).toContain('bg-muted/40');
+    expect(container.firstElementChild!.className).toContain('bg-holiday/10');
   });
 });
 

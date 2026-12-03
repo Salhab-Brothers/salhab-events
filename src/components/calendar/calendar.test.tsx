@@ -48,11 +48,13 @@ describe('DayCell', () => {
     expect(screen.getByTitle('تعارض في الحجز')).toBeInTheDocument();
   });
 
-  it('marks an Islamic date with its emoji and name, and gives it no colour of its own', () => {
-    render(<DayCell {...cellProps} day={new Date(2026, 4, 26)} dateStr="2026-05-26" />);
+  it('decorates Islamic dates with a green dotted ring and the emoji, but not the ring when it is today', () => {
+    const { rerender } = render(<DayCell {...cellProps} day={new Date(2026, 4, 26)} dateStr="2026-05-26" />);
+    expect(screen.getByRole('button').className).toContain('outline-holiday');
     expect(screen.getByRole('button')).toHaveTextContent('🕌');
     expect(screen.getByRole('button')).toHaveAttribute('title', 'يوم عرفة');
-    expect(screen.getByRole('button').className).not.toMatch(/ring-(?!primary)|violet|holiday/);
+    rerender(<DayCell {...cellProps} day={new Date(2026, 4, 26)} dateStr="2026-05-26" isToday />);
+    expect(screen.getByRole('button').className).not.toContain('outline-holiday');
   });
 
   it('calls onClick', async () => {
@@ -113,6 +115,13 @@ describe('DayCell look', () => {
     expect(classes()).not.toContain('bg-gold');
     expect(classes()).toContain('border-transparent');
     expect(screen.getByRole('button').querySelector('[data-slot]')).toBeNull();
+  });
+
+  it('draws the small bars in gold on a partly booked day, and in the text colour of the solid fill on a full one', () => {
+    const { rerender } = render(<DayCell {...cellProps} slots={slotsWith('lunch')} />);
+    expect(screen.getByRole('button').querySelector('[data-slot]')!.parentElement!.className.split(/\s+/)).toContain('text-gold');
+    rerender(<DayCell {...cellProps} slots={slotsWith('full')} />);
+    expect(screen.getByRole('button').querySelector('[data-slot]')!.parentElement!.className.split(/\s+/)).not.toContain('text-gold');
   });
 
   it('gives a partly booked day a soft gold fill and a full day a solid one', () => {
@@ -205,6 +214,18 @@ describe('DayDetailModal', () => {
     unmount();
     render(<DayDetailModal {...base} />);
     expect(screen.getByText('✓').parentElement!.className).toContain('bg-primary/10');
+  });
+
+  it('puts focus back on the day that opened it', () => {
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    opener.focus();
+    const { unmount } = render(<DayDetailModal {...base} />);
+    (document.activeElement as HTMLElement).blur();
+    expect(document.activeElement).not.toBe(opener);
+    unmount();
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
   });
 
   it('lists bookings without private fields', () => {
@@ -432,14 +453,15 @@ describe('CalendarGrid details', () => {
     expect(within(june('24')).getByTitle('تعارض في الحجز')).toBeInTheDocument();
   });
 
-  it('explains the three states, the small bars and the holiday emoji in the legend', () => {
+  it('explains the three states, the small bars and the holiday ring in the legend', () => {
     const { container } = render(<CalendarGrid bookings={[]} />);
     const legend = container.firstElementChild!.firstElementChild!.firstElementChild!;
-    expect(legend.querySelectorAll('span.w-4')).toHaveLength(3);   // the three states, each with its swatch
+    expect(legend.querySelectorAll('span.w-4')).toHaveLength(4);   // three states and one holiday ring, each with its swatch
     for (const label of ['متاح', 'محجوز جزئياً', 'اليوم كاملاً', 'الأشرطة الصغيرة: ظهراً، عصراً، مساءً', 'مناسبة إسلامية', 'رمضان والعيدان', 'يوم عرفة']) {
       expect(legend.textContent).toContain(label);
     }
     expect([...legend.querySelectorAll('[data-slot]')].map(b => b.getAttribute('data-open'))).toEqual(['false', 'true', 'true']);   // the example bars
+    expect(legend.querySelector('.outline-holiday')).not.toBeNull();
   });
 
   it('writes the weekday names out in full for screen readers and short above the cells', () => {

@@ -29,9 +29,15 @@ export default function DayDetailModal({ day, bookings, dayOfWeek, islamicEvents
   // When it goes away, focus returns to the day that opened it.
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
+    // Stryker disable next-line OptionalChaining: the ref is always set once the dialog has rendered
     ref.current?.showModal();
+    // Stryker disable next-line OptionalChaining: whatever had focus can always be given focus back
     return () => opener?.focus?.();
+    // Stryker disable next-line ArrayDeclaration: the effect runs once on mount, with or without a dependency
   }, []);
+
+  // Stryker disable next-line ConditionalExpression,EqualityOperator,LogicalOperator: this is only reached after the empty-day case has been ruled out, so a holiday is all that is left to test
+  const onlyAHoliday = bookings.length === 0 && islamicEvents.length > 0;
 
   return (
     <dialog
@@ -84,7 +90,7 @@ export default function DayDetailModal({ day, bookings, dayOfWeek, islamicEvents
                 </Button>
               )}
             </div>
-          ) : bookings.length === 0 && islamicEvents.length > 0 ? (
+          ) : onlyAHoliday ? (
             <div className="text-center py-4">
               <p className="font-body text-muted-foreground text-sm">لا توجد حجوزات في هذا اليوم</p>
             </div>

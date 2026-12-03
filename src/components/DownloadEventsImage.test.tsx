@@ -40,7 +40,7 @@ describe('DownloadEventsImage', () => {
     expect(screen.getByText('مناسبة اليوم')).toBeInTheDocument();
     expect(screen.queryByText('مضى')).toBeNull();
     expect(screen.queryByText('ملغى')).toBeNull();
-    expect(screen.getByText('نعم')).toBeInTheDocument();
+    expect(screen.getAllByText('الديوان')).toHaveLength(1);   // only the one event that booked the diwan
   });
 
   it('shows the time of day as a word and three bars, never a colour of its own', () => {
@@ -83,12 +83,30 @@ describe('DownloadEventsImage', () => {
     const { onclone } = html2canvas.mock.calls[0]![1]! as { onclone: (d: Document) => void };
 
     const doc = document.implementation.createHTMLDocument('x');
-    doc.body.innerHTML = '<div data-printable style="max-width:960px"></div><h1 data-canvas-font></h1>';
+    doc.body.innerHTML = '<div data-printable style="max-width:960px;transform:scale(0.4)"><p>x</p></div>';
     onclone(doc);
-    expect(doc.querySelector<HTMLElement>('[data-printable]')!.style.width).toBe('960px');
-    expect(doc.querySelector<HTMLElement>('[data-canvas-font]')!.style.fontFamily).toContain('Tahoma');
+    const card = doc.querySelector<HTMLElement>('[data-printable]')!;
+    expect(card.style.width).toBe('960px');
+    expect(card.style.maxWidth).toBe('none');
+    expect(card.style.transform).toBe('none');   // the picture is the full-size card, not the scaled preview
+    expect(card.parentElement!.style.overflow).toBe('visible');
 
     onclone(document.implementation.createHTMLDocument('empty')); // nothing to patch
+  });
+
+  it('draws at 4x, and at a smaller scale when the list is long enough that a phone could not hold the canvas', async () => {
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get');
+    height.mockReturnValue(1000);
+    render(<DownloadEventsImage bookings={bookings} />);
+    await userEvent.click(screen.getByRole('button', { name: /تحميل الصورة/ }));
+    await waitFor(() => expect(html2canvas).toHaveBeenCalledTimes(1));
+    expect(html2canvas.mock.calls[0]![1]).toMatchObject({ scale: 4 });
+    height.mockReturnValue(10000);   // 960 x 10000 x 4 x 4 is far more than 16 million pixels
+    await userEvent.click(screen.getByRole('button', { name: /تحميل الصورة/ }));
+    await waitFor(() => expect(html2canvas).toHaveBeenCalledTimes(2));
+    const scale = (html2canvas.mock.calls[1]![1] as { scale: number }).scale;
+    expect(scale).toBeCloseTo(Math.sqrt(16_000_000 / (960 * 10000)), 5);
+    expect(960 * scale * 10000 * scale).toBeLessThanOrEqual(16_000_001);
   });
 
   it('refreshes through the callback and records the time', async () => {

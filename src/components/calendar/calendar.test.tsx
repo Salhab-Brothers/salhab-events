@@ -50,11 +50,11 @@ describe('DayCell', () => {
 
   it('decorates Islamic dates, but not when it is today', () => {
     const { rerender } = render(<DayCell {...cellProps} day={new Date(2026, 4, 26)} dateStr="2026-05-26" />);
-    expect(screen.getByRole('button').className).toContain('ring-violet-400');
+    expect(screen.getByRole('button').className).toContain('ring-holiday');
     expect(screen.getByRole('button')).toHaveTextContent('🕌');
     expect(screen.getByRole('button')).toHaveAttribute('title', 'يوم عرفة');
     rerender(<DayCell {...cellProps} day={new Date(2026, 4, 26)} dateStr="2026-05-26" isToday />);
-    expect(screen.getByRole('button').className).not.toContain('ring-violet-400');
+    expect(screen.getByRole('button').className).not.toContain('ring-holiday');
   });
 
   it('calls onClick', async () => {
@@ -442,7 +442,7 @@ describe('CalendarGrid details', () => {
       expect(legend.textContent).toContain(label);
     }
     expect([...legend.querySelectorAll('[data-slot]')].map(b => b.getAttribute('data-open'))).toEqual(['false', 'true', 'true']);   // the example bars
-    expect(legend.querySelector('.ring-violet-400')).not.toBeNull();
+    expect(legend.querySelector('.ring-holiday')).not.toBeNull();
   });
 
   it('writes the weekday names out in full for screen readers and short above the cells', () => {

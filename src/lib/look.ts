@@ -3,7 +3,7 @@
 //   gold    booked (soft gold partly booked, solid gold full)
 //   teal    the brand, and what needs a decision, and success
 //   red     cancelled, rejected, delete and errors only
-//   violet  an Islamic holiday (the moon or the mosque says which one)
+//   holiday an Islamic holiday (a soft plum) (the moon or the mosque says which one)
 //   neutral everything else, including a free day and a confirmed booking
 // The time of day is never a colour: it is a word plus three small bars (see SlotBars).
 import type { BookingStatus, RequestStatus } from '@/types';
@@ -35,5 +35,5 @@ export const REQUEST_STATUS: Record<RequestStatus, string> = {
 export const SUCCESS_BOX = 'rounded-xl border border-primary/30 bg-primary/10 text-primary';
 
 /** An Islamic holiday: the ring around a calendar day, and the box that names it. */
-export const HOLIDAY_RING = 'ring-2 ring-violet-400 dark:ring-violet-500';
-export const HOLIDAY_BOX = 'border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-800 dark:bg-violet-950/30 dark:text-violet-200';
+export const HOLIDAY_RING = 'ring-2 ring-holiday';
+export const HOLIDAY_BOX = 'border-holiday/30 bg-holiday/10 text-holiday';

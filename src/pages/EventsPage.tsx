@@ -201,7 +201,7 @@ export default function EventsPage({ bookings }: { bookings: Booking[] }) {
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 <span className={SLOT_CHIP}>
                   {TIME_SLOT_LABELS[booking.time_slot]}
-                  <SlotBars slots={slotsTakenBy(normalizeSlot(booking.time_slot))} bar="h-1 w-2.5" />
+                  <SlotBars slots={slotsTakenBy(normalizeSlot(booking.time_slot))} bar="h-1 w-2.5" className="text-gold" />
                 </span>
                 <span className={BOOKING_STATUS[booking.status]}>{STATUS_LABELS[booking.status]}</span>
                 {booking.book_diwan && <span className={DIWAN_CHIP}>الديوان</span>}

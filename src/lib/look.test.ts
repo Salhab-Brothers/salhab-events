@@ -34,8 +34,8 @@ describe('look', () => {
   });
 
   it('uses one violet for every holiday', () => {
-    expect(HOLIDAY_RING).toContain('violet');
-    expect(HOLIDAY_BOX).toContain('violet');
+    expect(HOLIDAY_RING).toContain('holiday');
+    expect(HOLIDAY_BOX).toContain('holiday');
   });
 });
 
@@ -46,8 +46,8 @@ describe('no colour of its own in a component', () => {
     e.isDirectory() ? sources(`${dir}/${e.name}`) : /\.(tsx?)$/.test(e.name) && !/\.test\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : []);
   const files = sources('src').filter(f => !f.endsWith('src/lib/paper.ts') && !f.includes('/test/'));
 
-  it('has no amber, hex or rgb colour outside the palette files', () => {
-    const offenders = files.filter(f => /\b(?:bg|text|border|ring|fill|stroke)-amber-\d|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])|rgba?\(/.test(readFileSync(f, 'utf8')));
+  it('has no fixed Tailwind hue, hex or rgb colour outside the palette files', () => {
+    const offenders = files.filter(f => /\b(?:bg|text|border|ring|fill|stroke)-(?:amber|violet|red|blue|green|orange|yellow|rose|pink|purple|sky|emerald|indigo)-\d|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])|rgba?\(/.test(readFileSync(f, 'utf8')));
     expect(offenders).toEqual([]);
   });
 });

@@ -19,11 +19,12 @@ function formatTimestampAr(date: string) {
   return `آخر تحديث: ${formatFullDate(d)} الساعة ${h}:${m} ${ampm}`;
 }
 
-// Each page is laid out PICTURE_WIDTH x PICTURE_HEIGHT (1080 x 1350, 4:5) and drawn at twice that, so 2160 x 2700 pixels.
-// WhatsApp shrinks a photo to about 1600 pixels on its longest side, so a page this shape keeps its size and its text;
-// the preview on screen is only scaled to fit.
-const SCALE = 2;
-const JPEG_QUALITY = 0.92;
+// Each page is laid out PICTURE_WIDTH x PICTURE_HEIGHT (1080 x 1350, 4:5) and drawn at three times that, so 3240 x 4050
+// pixels. WhatsApp shrinks a photo to about 1600 pixels on its longest side when it is sent as a photo, so a page this
+// shape keeps its text; the full size is there for saving, for zooming, and for sending as a file or in HD. Three times is
+// the most a phone can draw: its canvas holds about 16 million pixels, and 4x would be 23 million.
+const SCALE = 3;
+const JPEG_QUALITY = 0.95;
 
 interface DownloadEventsImageProps {
   bookings: Booking[];

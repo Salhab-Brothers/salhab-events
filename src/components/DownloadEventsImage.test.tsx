@@ -93,11 +93,12 @@ describe('DownloadEventsImage', () => {
     onclone(document.implementation.createHTMLDocument('empty')); // nothing to patch
   });
 
-  it('draws each page at twice its size, as a high-quality JPEG', async () => {
+  it('draws each page at three times its size, as a high-quality JPEG', async () => {
     render(<DownloadEventsImage bookings={bookings} />);
     await userEvent.click(screen.getByRole('button', { name: /تحميل الصورة/ }));
     await waitFor(() => expect(html2canvas).toHaveBeenCalledTimes(1));
-    expect(html2canvas.mock.calls[0]![1]).toMatchObject({ scale: 2 });
+    expect(html2canvas.mock.calls[0]![1]).toMatchObject({ scale: 3 });
+    expect(1080 * 3 * 1350 * 3).toBeLessThan(16_000_000);   // a phone's canvas holds about 16 million pixels
     expect(html2canvas.mock.calls[0]![0]).toHaveAttribute('data-picture-page');
   });
 

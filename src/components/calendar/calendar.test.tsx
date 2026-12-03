@@ -439,7 +439,7 @@ describe('CalendarGrid details', () => {
 
   it('puts each month\'s number faintly behind its heading', () => {
     const { container } = render(<CalendarGrid bookings={[makeBooking({ id: 'a', date: '2026-10-05' })]} />);
-    expect([...container.querySelectorAll('[data-month-number]')].map(n => n.textContent)).toEqual(['6', '10']);
+    expect([...container.querySelectorAll('[data-month-number]')].map(n => n.getAttribute('data-month-number'))).toEqual(['6', '10']);
     expect(screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent)).toEqual(['حزيران 2026', 'تشرين الأول 2026']);
   });
 

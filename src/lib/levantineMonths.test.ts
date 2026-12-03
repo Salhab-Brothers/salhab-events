@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   LEVANTINE_MONTHS, LEVANTINE_MONTHS_SHORT,
-  formatMonthYear, formatFullDate, formatFullDateStr, formatMonthYearStr, formatDayMonthYear,
+  formatMonthYear, formatFullDate, formatFullDateStr, formatMonthYearStr, formatDayMonthYear, formatNumericDate,
 } from './levantineMonths';
 
 describe('levantineMonths', () => {
@@ -47,6 +47,17 @@ describe('the way a date is written', () => {
   });
   it('accepts a timestamp for the day and month', () => {
     expect(formatDayMonthYear('2026-05-03T12:00:00')).toBe('3 أيار 2026');
+  });
+});
+
+describe('formatNumericDate', () => {
+  it('writes the day, the month and the year in that order, with two digits for the day and the month', () => {
+    expect(formatNumericDate(new Date(2026, 11, 4))).toBe('04/12/2026');
+    expect(formatNumericDate(new Date(2027, 0, 9))).toBe('09/01/2027');
+    expect(formatNumericDate(new Date(2027, 9, 23))).toBe('23/10/2027');
+  });
+  it('accepts a timestamp', () => {
+    expect(formatNumericDate('2026-05-03T12:00:00')).toBe('03/05/2026');
   });
 });
 

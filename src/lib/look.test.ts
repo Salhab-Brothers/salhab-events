@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
-import { BOOKING_STATUS, REQUEST_STATUS, SLOT_CHIP, DIWAN_CHIP, SUCCESS_BOX, HOLIDAY_RING, HOLIDAY_BOX, CHIP } from './look';
+import config from '../../tailwind.config';
+import { BOOKING_STATUS, REQUEST_STATUS, SLOT_CHIP, DIWAN_CHIP, SUCCESS_BOX, HOLIDAY_RING, HOLIDAY_BOX, CHIP, BOOKED_PARTIAL, BOOKED_FULL, GOLD_NOTICE } from './look';
 
 // The point of look.ts is that a colour means one thing everywhere. These tests keep it that way.
 const HUES = /\b(?:bg|text|border|ring)-(?:blue|sky|emerald|green|rose|orange|yellow|indigo|purple|pink)-\d/;
@@ -50,5 +51,19 @@ describe('no colour of its own in a component', () => {
   it('has no fixed Tailwind hue, hex or rgb colour outside the palette files', () => {
     const offenders = files.filter(f => /\b(?:bg|text|border|ring|fill|stroke)-(?:amber|violet|red|blue|green|orange|yellow|rose|pink|purple|sky|emerald|indigo)-\d|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])|rgba?\(/.test(readFileSync(f, 'utf8')));
     expect(offenders).toEqual([]);
+  });
+});
+
+// A class such as ring-holiday only exists if tailwind.config.ts names the colour. Leaving one out gives a page
+// that builds and passes every unit test, with the colour silently missing.
+describe('the colours the look uses are named in the Tailwind config', () => {
+  const names = Object.keys((config.theme?.extend?.colors ?? {}) as Record<string, unknown>);
+  const used = [HOLIDAY_RING, HOLIDAY_BOX, BOOKED_PARTIAL, BOOKED_FULL, GOLD_NOTICE, SUCCESS_BOX, DIWAN_CHIP]
+    .flatMap(cls => cls.match(/(?:bg|text|border|ring|outline)-([a-z]+)(?:[/-][\w/]*)?/g) ?? [])
+    .map(c => c.replace(/^(?:bg|text|border|ring|outline)-/, '').replace(/[/-].*$/, ''))
+    .filter(n => !['offset', 'dotted', 'dashed', 'solid', 'transparent', 'current', 'inherit', 'xs', 'sm', 'base', 'lg', 'xl', 'center', 'left', 'right'].includes(n) && Number.isNaN(Number(n)));
+
+  it.each([...new Set(used)])('%s is a colour in the config', (name) => {
+    expect(names, name).toContain(name);
   });
 });

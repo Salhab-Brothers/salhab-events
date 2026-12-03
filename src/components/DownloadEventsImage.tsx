@@ -4,6 +4,7 @@ import { formatFullDate } from '@/lib/levantineMonths';
 import { Download, RefreshCw, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import EventsPicture, { PICTURE_WIDTH } from '@/components/EventsPicture';
+import EventsTable from '@/components/EventsTable';
 import { PAPER, paint } from '@/lib/paper';
 import { drawScale, isPhone, PHONE_LIMITS, COMPUTER_LIMITS } from '@/lib/canvasScale';
 import html2canvas from 'html2canvas';
@@ -25,6 +26,15 @@ function formatTimestampAr(date: string) {
 // list, a phone a smaller scale.
 const JPEG_QUALITY = 0.95;
 
+// Two ways to draw the picture: an agenda ("list": big dates, a heading for each month) and a denser table ("table": one
+// line to an event, the date in numbers). The admin's choice is remembered on this device.
+type PictureStyle = 'list' | 'table';
+const STYLE_KEY = 'salhab_picture_style';
+const STYLES: { id: PictureStyle; label: string }[] = [{ id: 'list', label: 'قائمة' }, { id: 'table', label: 'جدول' }];
+const savedStyle = (): PictureStyle => {
+  try { return localStorage.getItem(STYLE_KEY) === 'table' ? 'table' : 'list'; } catch { return 'list'; }
+};
+
 const onAPhone = () => isPhone(navigator, typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches);
 
 interface DownloadEventsImageProps {
@@ -37,6 +47,7 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
   const frame = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState({ scale: 1, height: 0 });
   const [loading, setLoading] = useState(false);
+  const [style, setStyle] = useState<PictureStyle>(savedStyle);
   const [timestamp, setTimestamp] = useState(() => localStorage.getItem(TIMESTAMP_KEY) || null);
   const today = startOfToday();
 
@@ -119,6 +130,11 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
     setLoading(false);
   };
 
+  const chooseStyle = (next: PictureStyle) => {
+    setStyle(next);
+    try { localStorage.setItem(STYLE_KEY, next); } catch { /* a private window cannot remember it, which does no harm */ }
+  };
+
   const handleRefresh = async () => {
     setLoading(true);
     if (onRefresh) await onRefresh();
@@ -160,6 +176,15 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
         </div>
       </div>
 
+      <div role="group" aria-label="شكل الصورة" className="mb-4 flex flex-wrap items-center gap-2">
+        <span className="font-body text-sm text-muted-foreground">شكل الصورة:</span>
+        {STYLES.map(s => (
+          <Button key={s.id} type="button" size="sm" variant={style === s.id ? 'default' : 'outline'} aria-pressed={style === s.id} onClick={() => chooseStyle(s.id)} className="font-body">
+            {s.label}
+          </Button>
+        ))}
+      </div>
+
       {/* Printable card. The image is always 960px wide; on a smaller screen the preview is scaled down to fit. */}
       <div ref={frame} className="w-full overflow-hidden rounded-xl border border-border" style={{ height: fit.height || undefined }}>
         <div
@@ -168,7 +193,9 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
           dir="rtl"
           style={{ width: PICTURE_WIDTH, transform: `scale(${fit.scale})`, transformOrigin: 'top right' }}
         >
-          <EventsPicture upcoming={upcoming} created={formatFullDate(today)} />
+          {style === 'table'
+            ? <EventsTable upcoming={upcoming} created={formatFullDate(today)} />
+            : <EventsPicture upcoming={upcoming} created={formatFullDate(today)} />}
         </div>
       </div>
     </div>

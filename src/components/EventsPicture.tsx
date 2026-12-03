@@ -21,7 +21,7 @@ const teal = paint(PAPER.primary);
 const hairline = paint(PAPER.border);
 
 /** The family's mark as a solid tile (the same drawing as public/favicon.svg), so it holds up on paper. */
-function HallMark({ size }: { size: number }) {
+export function HallMark({ size }: { size: number }) {
   const white = paint([0, 0, 100]);
   return (
     <svg width={size} height={size} viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block' }}>

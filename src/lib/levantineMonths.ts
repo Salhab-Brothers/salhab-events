@@ -55,6 +55,15 @@ export function formatDayMonthYear(date: Date | string | number) {
 }
 
 /**
+ * Format a Date object as "01/05/2026" (day, month, year; the order everyone here reads)
+ */
+export function formatNumericDate(date: Date | string | number) {
+  const d = date instanceof Date ? date : new Date(date);
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
+/**
  * Format a date string "yyyy-MM-dd" as "الجمعة 1 أيار 2026"
  */
 export function formatFullDateStr(dateStr: string) {

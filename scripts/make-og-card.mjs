@@ -16,7 +16,7 @@ body{width:1200px;height:630px;background:linear-gradient(135deg,#016b6b,#014d4d
 svg{width:150px;height:150px}
 h1{font-size:104px;font-weight:800;line-height:1.2}
 p{font-size:46px;font-weight:500;color:#f5e8d0}
-</style><body dir="rtl">${mark}<h1>مناسبات آل سلهب</h1><p>تقويم حجوزات قاعة أفراح آل سلهب</p></body>`;
+</style><body dir="rtl">${mark}<h1>مناسبات آل سلهب</h1><p>تقويم مناسبات العائلة وحجز الديوان</p></body>`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });

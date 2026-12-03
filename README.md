@@ -1,6 +1,6 @@
 # Salhab Events
 
-Public booking calendar and admin dashboard for the Al Salhab diwan and hall. Vite, React, Tailwind, Supabase.
+A calendar of the Al Salhab family's events, so that members' events do not collide, with an admin dashboard and booking of the diwan. Vite, React, Tailwind, Supabase.
 
 ## Setup
 
@@ -39,7 +39,7 @@ Free projects pause after about a week of inactivity. `.github/workflows/keepali
 
 ## Calendar subscription
 
-The calendar page has a button that adds the hall's events to a phone's own calendar and keeps them up to date. It points at `supabase/functions/calendar`, a public function that answers with an `.ics` file: the title, the time of day and the hall for each booking that is not cancelled, from 90 days back. It reads only the public columns, with the publishable key the platform gives every function (`SUPABASE_PUBLISHABLE_KEYS`, or the legacy `SUPABASE_ANON_KEY`), so a phone number, a name or a note can never reach it. Phones check it every few hours (the file asks for 6, the response may be cached for 15 minutes). The deploy workflow deploys it with `--no-verify-jwt` (calendar apps send no login) and fetches it once after each deploy. Locally it is served by `supabase start` at `<API URL>/functions/v1/calendar`.
+The calendar page has a button that adds the family's events to a phone's own calendar and keeps them up to date. It points at `supabase/functions/calendar`, a public function that answers with an `.ics` file: the title and the time of day for each booking that is not cancelled, from 90 days back. It reads only the public columns, with the publishable key the platform gives every function (`SUPABASE_PUBLISHABLE_KEYS`, or the legacy `SUPABASE_ANON_KEY`), so a phone number, a name or a note can never reach it. Phones check it every few hours (the file asks for 6, the response may be cached for 15 minutes). The deploy workflow deploys it with `--no-verify-jwt` (calendar apps send no login) and fetches it once after each deploy. Locally it is served by `supabase start` at `<API URL>/functions/v1/calendar`.
 
 ## Watchdog
 

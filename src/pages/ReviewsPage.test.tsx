@@ -222,10 +222,10 @@ describe('ReviewsPage details', () => {
     expect(screen.queryByText('اسم50')).toBeNull();
   });
 
-  it('asks about the experience at the hall, and does not repeat a label as a placeholder', async () => {
+  it('asks for an opinion of the family\'s events, and does not repeat a label as a placeholder', async () => {
     renderWithQuery(<ReviewsPage />);
     await screen.findByText(/كن أول/);
-    expect(screen.getByText('شاركنا رأيك في تجربتك في قاعة أفراح آل سلهب')).toBeInTheDocument();
+    expect(screen.getByText('شاركنا رأيك في تجربتك مع مناسبات آل سلهب')).toBeInTheDocument();
     expect(screen.getByLabelText(/اسمك/)).not.toHaveAttribute('placeholder');
   });
 

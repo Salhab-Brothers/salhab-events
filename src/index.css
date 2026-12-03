@@ -29,7 +29,7 @@
     --ring: 183 98% 22%;
     --radius: 0.75rem;
 
-    /* The hall's brass: what is booked (see src/lib/look.ts) */
+    /* Brass: what is booked (see src/lib/look.ts) */
     --gold: 43 80% 30%;
     --gold-foreground: 0 0% 100%;   /* text on solid brass */
     /* An Islamic holiday: the traditional deep green, apart from the teal of the brand and the brass of a booking */

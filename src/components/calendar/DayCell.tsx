@@ -6,7 +6,7 @@ import { dayState, type DayState, type DaySlot } from '@/lib/availability';
 import { BOOKED_PARTIAL, BOOKED_FULL, HOLIDAY_RING } from '@/lib/look';
 import SlotBars from '@/components/SlotBars';
 
-// Free days stay quiet so that the booked ones stand out; the gold is the hall's accent.
+// Free days stay quiet so that the booked ones stand out; the gold is the accent.
 const STATE_STYLES: Record<DayState, string> = {
   free:    'border border-transparent text-foreground/80 hover:bg-accent disabled:text-muted-foreground/50 disabled:hover:bg-transparent',
   partial: `${BOOKED_PARTIAL} hover:bg-gold/25`,

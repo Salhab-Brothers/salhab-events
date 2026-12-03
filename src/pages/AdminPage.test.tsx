@@ -357,7 +357,7 @@ describe('AdminPage tabs and details', () => {
     expect(screen.getByRole('button', { name: 'حذف عرس سامي' })).toBeInTheDocument();
   });
 
-  it('exports a CSV with the bookings in it, named for the hall', async () => {
+  it('exports a CSV with the bookings in it, named for the family', async () => {
     const seen: { blob?: Blob; name?: string } = {};
     Object.assign(URL, { createObjectURL: vi.fn((b: Blob) => { seen.blob = b; return 'blob:x'; }), revokeObjectURL: vi.fn() });
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { seen.name = this.download; });

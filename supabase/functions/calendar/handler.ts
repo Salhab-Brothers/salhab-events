@@ -1,4 +1,4 @@
-// The calendar feed: the hall's events as an .ics subscription that phones keep up to date.
+// The calendar feed: the family's events as an .ics subscription that phones keep up to date.
 // The environment is passed in so it can be unit tested. Public data only: it reads the same columns
 // a visitor can read, with a public key, so it can never reach a phone number or a note.
 import { buildFeed, pickPublicKey, type FeedRow } from './feed.ts';

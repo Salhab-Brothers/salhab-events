@@ -14,7 +14,6 @@ export function eventToIcs(b: Booking): string {
     `DTSTART;VALUE=DATE:${format(day, 'yyyyMMdd')}`,
     `DTEND;VALUE=DATE:${format(addDays(day, 1), 'yyyyMMdd')}`,
     `SUMMARY:${escape(`${b.event_name} (${TIME_SLOT_LABELS[b.time_slot]})`)}`,
-    'LOCATION:قاعة أفراح آل سلهب',
     'END:VEVENT', 'END:VCALENDAR', '',
   ].join('\r\n');
 }

@@ -4,7 +4,7 @@ import { CalendarPlus, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { webcalUrl } from '@/lib/calendarFeed';
 
-/** Put the hall's events in the phone's own calendar, where they stay up to date. Closed until asked for. */
+/** Put the family's events in the phone's own calendar, where they stay up to date. Closed until asked for. */
 export default function SubscribeCalendar({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -22,7 +22,7 @@ export default function SubscribeCalendar({ url }: { url: string }) {
     <details className="mb-5 rounded-xl border border-border/50 bg-card px-4 py-3 font-body text-sm shadow-sm">
       <summary className="flex cursor-pointer items-center gap-2 font-medium text-foreground">
         <CalendarPlus size={16} aria-hidden="true" />
-        أضف مناسبات القاعة إلى تقويم هاتفك
+        أضف المناسبات إلى تقويم هاتفك
       </summary>
       <div className="mt-3 space-y-3">
         <p className="text-muted-foreground">تظهر المناسبات في تقويم الهاتف وتتحدث وحدها كل بضع ساعات. لا تظهر فيها أسماء أو أرقام هواتف.</p>

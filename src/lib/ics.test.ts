@@ -21,7 +21,8 @@ describe('eventToIcs', () => {
   it('is a complete, well-formed calendar file', () => {
     const lines = ics.split('\r\n');
     expect(lines.slice(0, 4)).toEqual(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Salhab Events//AR', 'BEGIN:VEVENT']);
-    expect(lines.slice(-4)).toEqual(['LOCATION:قاعة أفراح آل سلهب', 'END:VEVENT', 'END:VCALENDAR', '']);
+    expect(lines.slice(-3)).toEqual(['END:VEVENT', 'END:VCALENDAR', '']);
+    expect(ics).not.toContain('LOCATION');   // the list says what and when, not where
     expect(lines.find(l => l.startsWith('DTSTAMP:'))).toMatch(/^DTSTAMP:\d{8}T\d{6}Z$/);
   });
   it('escapes backslashes and line breaks in the title', () => {

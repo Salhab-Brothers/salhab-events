@@ -4,7 +4,6 @@
 export interface FeedRow { id: string; date: string; event_name: string; time_slot: string; status: string }
 
 export const CALENDAR_NAME = 'مناسبات آل سلهب';
-export const LOCATION = 'قاعة أفراح آل سلهب';
 
 // Same words as TIME_SLOT_LABELS in src/lib/data.ts (a test keeps the two in step), with the legacy names.
 export const SLOT_LABELS: Record<string, string> = {
@@ -51,7 +50,6 @@ export function buildFeed(rows: FeedRow[], now: Date): string {
     `DTSTART;VALUE=DATE:${compact(r.date)}`,
     `DTEND;VALUE=DATE:${nextDay(r.date)}`,
     `SUMMARY:${escapeText(`${r.event_name} (${SLOT_LABELS[r.time_slot] ?? r.time_slot})`)}`,
-    `LOCATION:${LOCATION}`,
     'TRANSP:TRANSPARENT',   // informational: it does not mark the subscriber busy
     `STATUS:${r.status === 'pending' ? 'TENTATIVE' : 'CONFIRMED'}`,
     'END:VEVENT',

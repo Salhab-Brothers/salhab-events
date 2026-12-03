@@ -27,7 +27,7 @@ test('the calendar feed lists the events, with nothing about who booked and noth
 test('the calendar page offers the subscription, and the address it shows works', async ({ page, request }) => {
   await service.from('bookings').insert({ date: futureDate(10), event_name: 'عرس الاختبار', time_slot: 'wedding', person_name: 'س', phone: '0500000000', status: 'confirmed' });
   await page.goto('/#/calendar');
-  await page.getByText('أضف مناسبات القاعة إلى تقويم هاتفك').click();
+  await page.getByText('أضف المناسبات إلى تقويم هاتفك').click();
   await expect(page.getByRole('link', { name: /اشترك/ })).toHaveAttribute('href', FEED.replace(/^https?:/, 'webcal:'));
   const shown = await page.getByLabel('رابط التقويم').inputValue();
   expect(shown).toBe(FEED);

@@ -40,7 +40,13 @@ describe('DownloadEventsImage', () => {
     expect(screen.getByText('مناسبة اليوم')).toBeInTheDocument();
     expect(screen.queryByText('مضى')).toBeNull();
     expect(screen.queryByText('ملغى')).toBeNull();
-    expect(screen.getByText('✅')).toBeInTheDocument();
+    expect(screen.getByText('نعم')).toBeInTheDocument();
+  });
+
+  it('shows the time of day as a word and three bars, never a colour of its own', () => {
+    const { container } = render(<DownloadEventsImage bookings={[makeBooking({ id: 'w', date: '2026-06-22', time_slot: 'wedding', event_name: 'مساء' })]} />);
+    const open = [...container.querySelectorAll('[data-slot]')].map(b => b.getAttribute('data-open'));
+    expect(open).toEqual(['true', 'true', 'false']);
   });
 
   it('shows an empty state and disables download', () => {

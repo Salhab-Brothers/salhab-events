@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Download } from 'lucide-react';
 import { Button, type ButtonProps } from '@/components/ui/button';
 import { formatFullDateStr } from '@/lib/levantineMonths';
-import { TIME_SLOT_LABELS } from '@/lib/data';
+import { TIME_SLOT_LABELS, normalizeSlot } from '@/lib/data';
+import { slotsTakenBy } from '@/lib/availability';
 import type { Booking, TimeSlot } from '@/types';
 
 // Draw a rounded rectangle path
@@ -38,15 +39,24 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number)
   return lines;
 }
 
-const SLOT_CONFIG: Record<TimeSlot, { bg: string; text: string; border: string }> = {
-  lunch:     { bg: '#fff4e0', text: '#a05a00', border: '#e8b840' },
-  afternoon: { bg: '#eff6ff', text: '#1e40af', border: '#93c5fd' },
-  wedding:   { bg: '#f5f3ff', text: '#5b21b6', border: '#a78bfa' },
-  full:      { bg: '#fef2f2', text: '#991b1b', border: '#fca5a5' },
-  // legacy
-  morning:   { bg: '#fff4e0', text: '#a05a00', border: '#e8b840' },
-  evening:   { bg: '#f5f3ff', text: '#5b21b6', border: '#a78bfa' },
-};
+// The card follows the app's colour system: gold means booked, the time of day is a word and three bars
+// (never a colour of its own), teal marks the diwan.
+const GOLD = '#b45309';
+const INK = '#4a3a20';
+
+/** The three slots as bars in reading order (lunch on the right): the booked ones solid, the open ones faint. */
+function drawSlotBars(ctx: CanvasRenderingContext2D, cx: number, cy: number, slot: TimeSlot) {
+  const w = 72, h = 14, gap = 14;
+  const slots = slotsTakenBy(normalizeSlot(slot));
+  const left = cx - (slots.length * w + (slots.length - 1) * gap) / 2;
+  slots.forEach((s, i) => {
+    ctx.globalAlpha = s.open ? 0.25 : 1;
+    ctx.fillStyle = GOLD;
+    roundRect(ctx, left + (slots.length - 1 - i) * (w + gap), cy - h / 2, w, h, h / 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+}
 
 function drawCard(booking: Booking) {
   const W = 1080;
@@ -139,9 +149,8 @@ function drawCard(booking: Booking) {
   ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(W / 2 - 200, headerY + 240); ctx.lineTo(W / 2 + 200, headerY + 240); ctx.stroke();
 
-  // ── Decorative icon ──
-  ctx.font = '90px serif';
-  ctx.fillText('🎊', W / 2, headerY + 360);
+  // ── The slot, as bars ──
+  drawSlotBars(ctx, W / 2, headerY + 360, booking.time_slot);
 
   // ── Event name ──
   ctx.fillStyle = '#1a2a2a';
@@ -182,28 +191,27 @@ function drawCard(booking: Booking) {
   ctx.fillText(dateLabel, W / 2, dateBoxY + 112);
 
   // ── Time slot pill ──
-  const slotCfg = SLOT_CONFIG[booking.time_slot];
   const pillY = dateBoxY + dateBoxH + 50;
   const pillW = 420;
   const pillH = 80;
   const pillX = (W - pillW) / 2;
 
   roundRect(ctx, pillX, pillY, pillW, pillH, 40);
-  ctx.fillStyle = slotCfg.bg;
+  ctx.fillStyle = 'rgba(180,83,9,0.10)';
   ctx.fill();
-  ctx.strokeStyle = slotCfg.border;
+  ctx.strokeStyle = GOLD;
   ctx.lineWidth = 2.5;
   ctx.stroke();
 
-  ctx.fillStyle = slotCfg.text;
+  ctx.fillStyle = INK;
   ctx.font = 'bold 38px Tahoma, Arial';
-  ctx.fillText('🕐 ' + TIME_SLOT_LABELS[booking.time_slot], W / 2, pillY + pillH / 2);
+  ctx.fillText(TIME_SLOT_LABELS[booking.time_slot], W / 2, pillY + pillH / 2);
 
   // ── Badges row ──
   const badgeY = pillY + pillH + 60;
-  const badges: { label: string; bg: string; border?: string; text: string }[] = [];
-  if (booking.book_diwan) badges.push({ label: '🏛️ الديوان ✓', bg: 'linear', text: '#3a2a00' });
-  badges.push({ label: '✅ مؤكد', bg: '#e8faf0', border: '#60c08a', text: '#1a6a40' });
+  const badges: { label: string; bg: string; border: string; text: string }[] = [];
+  if (booking.book_diwan) badges.push({ label: 'الديوان', bg: '#e8f3f3', border: '#5fa8ab', text: '#0a5c60' });
+  badges.push({ label: 'مؤكد', bg: 'transparent', border: '#c8a050', text: INK });
 
   const bW = 300;
   const bH = 72;
@@ -213,16 +221,11 @@ function drawCard(booking: Booking) {
 
   badges.forEach(b => {
     roundRect(ctx, bStartX, badgeY, bW, bH, 36);
-    if (b.bg === 'linear') {
-      const g = ctx.createLinearGradient(bStartX, 0, bStartX + bW, 0);
-      g.addColorStop(0, '#c8a050');
-      g.addColorStop(1, '#e8c870');
-      ctx.fillStyle = g;
-    } else {
-      ctx.fillStyle = b.bg;
-    }
+    ctx.fillStyle = b.bg;
     ctx.fill();
-    if (b.border) { ctx.strokeStyle = b.border; ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.strokeStyle = b.border;
+    ctx.lineWidth = 2;
+    ctx.stroke();
     ctx.fillStyle = b.text;
     ctx.font = 'bold 36px Tahoma, Arial';
     ctx.fillText(b.label, bStartX + bW / 2, badgeY + bH / 2);

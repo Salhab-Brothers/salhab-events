@@ -127,14 +127,14 @@ export default function AdminPage({ bookings, requests, onRefresh, onEditBooking
       </div>
 
       {/* Tabs */}
-      <div className="mb-6 flex flex-wrap gap-1 rounded-xl bg-muted p-1 sm:w-fit">
-        {TABS.map((t) => (
+      <div className="mb-6 grid grid-cols-6 gap-1 rounded-xl bg-muted p-1 sm:flex sm:w-fit">
+        {TABS.map((t, i) => (
           <button
             key={t.id}
             aria-pressed={tab === t.id}
             onClick={() => setTab(t.id)}
             // Stryker disable all: only the look of the tab
-            className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 py-2 text-sm font-body font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring flex-auto sm:min-h-0 sm:flex-none sm:px-4
+            className={`flex min-h-11 min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-0.5 rounded-lg px-2 py-2 text-center text-sm font-body font-medium transition-colors sm:whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${i < 3 ? 'col-span-2' : 'col-span-3'} sm:min-h-0 sm:flex-none sm:px-4
               ${tab === t.id ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
             // Stryker restore all
           >

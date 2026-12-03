@@ -83,30 +83,64 @@ describe('DownloadEventsImage', () => {
     const { onclone } = html2canvas.mock.calls[0]![1]! as { onclone: (d: Document) => void };
 
     const doc = document.implementation.createHTMLDocument('x');
-    doc.body.innerHTML = '<div data-printable style="max-width:960px;transform:scale(0.4)"><p>x</p></div>';
+    doc.body.innerHTML = '<div style="overflow:hidden;height:300px"><div data-picture-stage style="transform:scale(0.4)"><p>x</p></div></div>';
     onclone(doc);
-    const card = doc.querySelector<HTMLElement>('[data-printable]')!;
-    expect(card.style.width).toBe('960px');
-    expect(card.style.maxWidth).toBe('none');
-    expect(card.style.transform).toBe('none');   // the picture is the full-size card, not the scaled preview
-    expect(card.parentElement!.style.overflow).toBe('visible');
+    const stage = doc.querySelector<HTMLElement>('[data-picture-stage]')!;
+    expect(stage.style.transform).toBe('none');   // the pictures are full size, not the scaled preview
+    expect(stage.parentElement!.style.overflow).toBe('visible');
+    expect(stage.parentElement!.style.height).toBe('auto');
 
     onclone(document.implementation.createHTMLDocument('empty')); // nothing to patch
   });
 
-  it('draws at 4x, and at a smaller scale when the list is long enough that a phone could not hold the canvas', async () => {
-    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get');
-    height.mockReturnValue(1000);
+  it('draws each page at twice its size, as a high-quality JPEG', async () => {
     render(<DownloadEventsImage bookings={bookings} />);
     await userEvent.click(screen.getByRole('button', { name: /تحميل الصورة/ }));
     await waitFor(() => expect(html2canvas).toHaveBeenCalledTimes(1));
-    expect(html2canvas.mock.calls[0]![1]).toMatchObject({ scale: 4 });
-    height.mockReturnValue(10000);   // 960 x 10000 x 4 x 4 is far more than 16 million pixels
-    await userEvent.click(screen.getByRole('button', { name: /تحميل الصورة/ }));
-    await waitFor(() => expect(html2canvas).toHaveBeenCalledTimes(2));
-    const scale = (html2canvas.mock.calls[1]![1] as { scale: number }).scale;
-    expect(scale).toBeCloseTo(Math.sqrt(16_000_000 / (960 * 10000)), 5);
-    expect(960 * scale * 10000 * scale).toBeLessThanOrEqual(16_000_001);
+    expect(html2canvas.mock.calls[0]![1]).toMatchObject({ scale: 2 });
+    expect(html2canvas.mock.calls[0]![0]).toHaveAttribute('data-picture-page');
+  });
+
+  describe('with more than one page', () => {
+    beforeEach(() => {
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+        return this.hasAttribute('data-event-row') ? 400 : 0;   // about two rows to a page
+      });
+    });
+
+    it('says how many pictures there will be, and downloads one file for each page, numbered', async () => {
+      const created: HTMLAnchorElement[] = [];
+      const orig = document.createElement.bind(document);
+      vi.spyOn(document, 'createElement').mockImplementation((tag: string) => {
+        const el = orig(tag);
+        if (tag === 'a') created.push(el as HTMLAnchorElement);
+        return el;
+      });
+      render(<DownloadEventsImage bookings={bookings} />);
+      expect(screen.getByText(/5 مناسبة قادمة · \d صور/)).toBeInTheDocument();
+      const button = screen.getByRole('button', { name: /^تحميل الصور \(\d\)$/ });
+      const pages = Number(/\((\d)\)/.exec(button.textContent!)![1]);
+      expect(pages).toBeGreaterThan(1);
+      await userEvent.click(button);
+      await waitFor(() => expect(clickSpy).toHaveBeenCalledTimes(pages));
+      expect(html2canvas).toHaveBeenCalledTimes(pages);
+      expect(created.map(a => a.download)).toEqual(Array.from({ length: pages }, (_, i) => `افراح-ال-سلهب-2026-06-15-${i + 1}.jpg`));
+    });
+
+    it('shares every page in one go, so that WhatsApp gets an album', async () => {
+      Object.defineProperty(navigator, 'share', { value: vi.fn().mockResolvedValue(undefined), configurable: true });
+      Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
+      html2canvas.mockResolvedValue({ toBlob: (cb: (b: Blob) => void) => cb(new Blob(['x'])) });
+      render(<DownloadEventsImage bookings={bookings} />);
+      await userEvent.click(screen.getByRole('button', { name: 'مشاركة' }));
+      await waitFor(() => expect(navigator.share).toHaveBeenCalledTimes(1));
+      const files = (navigator.share as ReturnType<typeof vi.fn>).mock.calls[0]![0].files as File[];
+      expect(files.length).toBe(html2canvas.mock.calls.length);
+      expect(files.length).toBeGreaterThan(1);
+      expect(files.map(f => f.name)[0]).toBe('افراح-ال-سلهب-2026-06-15-1.jpg');
+      delete (navigator as unknown as Record<string, unknown>).share;
+      delete (navigator as unknown as Record<string, unknown>).canShare;
+    });
   });
 
   it('refreshes through the callback and records the time', async () => {

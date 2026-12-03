@@ -1,7 +1,7 @@
 {
   "name": "مناسبات آل سلهب",
   "short_name": "مناسبات",
-  "description": "تقويم حجوزات قاعة آل سلهب",
+  "description": "تقويم مناسبات آل سلهب",
   "start_url": "/",
   "display": "standalone",
   "theme_color": "#016b6b",

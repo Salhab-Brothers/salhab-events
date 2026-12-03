@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildFeed, foldLine, pickPublicKey, SLOT_LABELS, CALENDAR_NAME, LOCATION, type FeedRow } from './feed.ts';
+import { buildFeed, foldLine, pickPublicKey, SLOT_LABELS, CALENDAR_NAME, type FeedRow } from './feed.ts';
 import { TIME_SLOT_LABELS } from '@/lib/data';
 
 const NOW = new Date('2026-12-02T10:05:09.123Z');
@@ -13,7 +13,7 @@ describe('buildFeed', () => {
       `X-WR-CALNAME:${CALENDAR_NAME}`, 'REFRESH-INTERVAL;VALUE=DURATION:PT6H', 'X-PUBLISHED-TTL:PT6H',
       'BEGIN:VEVENT', 'UID:b1@salhab-events', 'DTSTAMP:20261202T100509Z',
       'DTSTART;VALUE=DATE:20261231', 'DTEND;VALUE=DATE:20270101',
-      'SUMMARY:عرس سامي (مساءً)', `LOCATION:${LOCATION}`, 'TRANSP:TRANSPARENT', 'STATUS:CONFIRMED', 'END:VEVENT',
+      'SUMMARY:عرس سامي (مساءً)', 'TRANSP:TRANSPARENT', 'STATUS:CONFIRMED', 'END:VEVENT',
       'END:VCALENDAR', '',
     ]);
   });

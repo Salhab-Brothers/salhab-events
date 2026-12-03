@@ -99,7 +99,7 @@ export default function ReviewsPage() {
     <div className="animate-fade-in mx-auto max-w-3xl">
       <div className="mb-6">
         <h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground mb-1">التقييمات والمراجعات</h1>
-        <p className="font-body text-muted-foreground text-sm">شاركنا رأيك في تجربتك في قاعة أفراح آل سلهب</p>
+        <p className="font-body text-muted-foreground text-sm">شاركنا رأيك في تجربتك مع مناسبات آل سلهب</p>
       </div>
 
       {/* Summary */}

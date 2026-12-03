@@ -10,7 +10,7 @@ describe('SubscribeCalendar', () => {
   it('is closed until asked for, and names what it does', () => {
     const { container } = render(<SubscribeCalendar url={URL_} />);
     expect(container.querySelector('details')).not.toHaveAttribute('open');
-    expect(screen.getByText('أضف مناسبات القاعة إلى تقويم هاتفك')).toBeInTheDocument();
+    expect(screen.getByText('أضف المناسبات إلى تقويم هاتفك')).toBeInTheDocument();
   });
 
   it('offers a subscribe link that phones open as a calendar subscription', () => {

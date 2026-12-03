@@ -248,7 +248,7 @@ function drawCard(booking: Booking) {
 
   ctx.fillStyle = INK;
   ctx.font = 'bold 40px Tahoma, Arial';
-  ctx.fillText('قاعة أفراح آل سلهب', W / 2, footerY + 55);
+  ctx.fillText('مناسبات آل سلهب', W / 2, footerY + 55);
 
   // ── Gold bottom band ──
   const botGrad = ctx.createLinearGradient(0, 0, W, 0);

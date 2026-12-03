@@ -82,7 +82,7 @@ export default function StatsPage({ bookings }: { bookings: Booking[] }) {
     <div className="animate-fade-in">
       <div className="mb-6">
         <h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground mb-1">الإحصائيات</h1>
-        <p className="font-body text-muted-foreground text-sm">نظرة عامة على حجوزات قاعة آل سلهب</p>
+        <p className="font-body text-muted-foreground text-sm">نظرة عامة على مناسبات آل سلهب</p>
       </div>
 
       {/* Stat cards */}

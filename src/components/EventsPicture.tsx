@@ -20,7 +20,7 @@ const brass = paint(PAPER.gold);
 const teal = paint(PAPER.primary);
 const hairline = paint(PAPER.border);
 
-/** The hall's mark as a solid tile (the same drawing as public/favicon.svg), so it holds up on paper. */
+/** The family's mark as a solid tile (the same drawing as public/favicon.svg), so it holds up on paper. */
 function HallMark({ size }: { size: number }) {
   const white = paint([0, 0, 100]);
   return (
@@ -91,7 +91,7 @@ export default function EventsPicture({ upcoming, created }: { upcoming: Booking
       ))}
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 44, fontSize: 26, color: quiet }}>
-        <span style={{ fontWeight: 700, color: ink }}>قاعة أفراح آل سلهب</span>
+        <span style={{ fontWeight: 700, color: ink }}>مناسبات آل سلهب</span>
         <span>{created}</span>
       </div>
     </div>

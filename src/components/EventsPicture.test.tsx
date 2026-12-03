@@ -17,7 +17,7 @@ describe('EventsPicture', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('أفراح آل سلهب');
     expect(screen.getByText('المناسبات القادمة')).toBeInTheDocument();
     expect(screen.getByText('الخميس 3 كانون الأول 2026')).toBeInTheDocument();
-    expect(screen.getByText('قاعة أفراح آل سلهب')).toBeInTheDocument();
+    expect(screen.getByText('مناسبات آل سلهب')).toBeInTheDocument();
   });
 
   it('has one heading per month, with the events under it in date order', () => {

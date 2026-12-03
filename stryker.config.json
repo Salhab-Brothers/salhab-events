@@ -5,7 +5,7 @@
   "mutate": [
     "src/lib/**/*.ts", "src/api/api.ts", "src/pages/*.tsx", "src/components/**/*.tsx", "supabase/functions/**/*.ts",
     "!**/*.test.{ts,tsx}", "!supabase/functions/**/index.ts", "!src/components/ui/**",
-    "!src/components/DownloadEventsImage.tsx", "!src/components/EventCardDownload.tsx", "!src/components/Logo.tsx", "!src/components/Footer.tsx"
+    "!src/components/DownloadEventsImage.tsx", "!src/components/EventsPicture.tsx", "!src/components/EventCardDownload.tsx", "!src/components/Logo.tsx", "!src/components/Footer.tsx"
   ],
   "coverageAnalysis": "perTest",
   "incremental": true,

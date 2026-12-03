@@ -3,8 +3,9 @@ import { format, parseISO, isAfter, startOfToday } from 'date-fns';
 import { formatFullDate } from '@/lib/levantineMonths';
 import { Download, RefreshCw, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import EventsPictures, { PICTURE_WIDTH } from '@/components/EventsPicture';
+import EventsPicture, { PICTURE_WIDTH } from '@/components/EventsPicture';
 import { PAPER, paint } from '@/lib/paper';
+import { drawScale, isPhone, PHONE_LIMITS, COMPUTER_LIMITS } from '@/lib/canvasScale';
 import html2canvas from 'html2canvas';
 import type { Booking } from '@/types';
 
@@ -19,12 +20,12 @@ function formatTimestampAr(date: string) {
   return `آخر تحديث: ${formatFullDate(d)} الساعة ${h}:${m} ${ampm}`;
 }
 
-// Each page is laid out PICTURE_WIDTH x PICTURE_HEIGHT (1080 x 1350, 4:5) and drawn at three times that, so 3240 x 4050
-// pixels. WhatsApp shrinks a photo to about 1600 pixels on its longest side when it is sent as a photo, so a page this
-// shape keeps its text; the full size is there for saving, for zooming, and for sending as a file or in HD. Three times is
-// the most a phone can draw: its canvas holds about 16 million pixels, and 4x would be 23 million.
-const SCALE = 3;
+// The picture is always laid out PICTURE_WIDTH wide and drawn at up to 4x; the preview on screen is only scaled to fit.
+// How large it can be drawn depends on the device (see src/lib/canvasScale.ts): a computer manages 4x even for a long
+// list, a phone a smaller scale.
 const JPEG_QUALITY = 0.95;
+
+const onAPhone = () => isPhone(navigator, typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches);
 
 interface DownloadEventsImageProps {
   bookings: Booking[];
@@ -35,7 +36,6 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState({ scale: 1, height: 0 });
-  const [pageCount, setPageCount] = useState(1);
   const [loading, setLoading] = useState(false);
   const [timestamp, setTimestamp] = useState(() => localStorage.getItem(TIMESTAMP_KEY) || null);
   const today = startOfToday();
@@ -68,58 +68,50 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
     setTimestamp(now);
   };
 
-  /** One canvas for each page, in order. */
-  const renderPages = async () => {
+  const renderCanvas = async () => {
     await document.fonts.ready;
-    const pages = [...ref.current!.querySelectorAll<HTMLElement>('[data-picture-page]')];
-    const canvases: HTMLCanvasElement[] = [];
-    for (const page of pages) {
-      canvases.push(await html2canvas(page, {
-        scale: SCALE,
-        useCORS: true,
-        allowTaint: false,
-        backgroundColor: paint(PAPER.background),
-        imageTimeout: 0,
-        onclone: (doc: Document) => {
-          const stage = doc.querySelector<HTMLElement>('[data-picture-stage]');
-          if (stage) {
-            // The pictures are the full-size pages: drop the preview's scaling and clipping in this copy.
-            stage.style.transform = 'none';
-            for (let parent = stage.parentElement; parent; parent = parent.parentElement) {
-              parent.style.overflow = 'visible';
-              parent.style.height = 'auto';
-            }
+    const scale = drawScale(PICTURE_WIDTH, ref.current!.offsetHeight, onAPhone() ? PHONE_LIMITS : COMPUTER_LIMITS);
+    return html2canvas(ref.current!, {
+      scale,
+      useCORS: true,
+      allowTaint: false,
+      backgroundColor: paint(PAPER.background),
+      imageTimeout: 0,
+      onclone: (doc: Document) => {
+        const el = doc.querySelector<HTMLElement>('[data-printable]');
+        if (el) {
+          el.style.maxWidth = 'none';
+          el.style.width = `${PICTURE_WIDTH}px`;
+          // The picture is the full-size card: drop the preview's scaling and clipping in this copy.
+          el.style.transform = 'none';
+          for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+            parent.style.overflow = 'visible';
+            parent.style.height = 'auto';
           }
-        },
-      }));
-    }
-    return canvases;
+        }
+      },
+    });
   };
-
-  const fileName = (index: number) => `افراح-ال-سلهب-${format(today, 'yyyy-MM-dd')}${pageCount > 1 ? `-${index + 1}` : ''}.jpg`;
 
   const handleDownload = async () => {
     setLoading(true);
-    const canvases = await renderPages();
-    canvases.forEach((canvas, i) => {
-      const link = document.createElement('a');
-      link.download = fileName(i);
-      link.href = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
-      link.click();
-    });
+    const canvas = await renderCanvas();
+    const link = document.createElement('a');
+    link.download = `افراح-ال-سلهب-${format(today, 'yyyy-MM-dd')}.jpg`;
+    link.href = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
+    link.click();
     updateTimestamp();
     setLoading(false);
   };
 
-  // On a phone the share sheet sends the pictures straight to WhatsApp, as one album; elsewhere the button is not shown.
+  // On a phone the share sheet sends the picture straight to WhatsApp; elsewhere the button is not shown.
   const canShare = typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File([], 'a.jpg', { type: 'image/jpeg' })] });
   const handleShare = async () => {
     setLoading(true);
     try {
-      const canvases = await renderPages();
-      const blobs = await Promise.all(canvases.map(canvas => new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY))));
-      const files = blobs.flatMap((blob, i) => (blob ? [new File([blob], fileName(i), { type: 'image/jpeg' })] : []));
-      if (files.length > 0) await navigator.share({ files });
+      const canvas = await renderCanvas();
+      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY));
+      if (blob) await navigator.share({ files: [new File([blob], `افراح-ال-سلهب-${format(today, 'yyyy-MM-dd')}.jpg`, { type: 'image/jpeg' })] });
       updateTimestamp();
     } catch (err) {
       if ((err as Error).name !== 'AbortError') console.error('Share failed', err);   // closing the share sheet is not an error
@@ -140,9 +132,7 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="font-heading font-bold text-xl text-foreground">تحميل صورة المناسبات القادمة</h2>
-          <p className="font-body text-muted-foreground text-sm mt-0.5">
-            {upcoming.length} مناسبة قادمة{pageCount > 1 ? ` · ${pageCount} صور` : ''}
-          </p>
+          <p className="font-body text-muted-foreground text-sm mt-0.5">{upcoming.length} مناسبة قادمة</p>
           {timestamp && (
             <p className="font-body text-xs text-primary/70 mt-1">{formatTimestampAr(timestamp)}</p>
           )}
@@ -165,20 +155,20 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
           )}
           <Button onClick={handleDownload} disabled={loading || upcoming.length === 0} className="gap-2 font-body">
             <Download size={16} />
-            {loading ? 'جارٍ التحميل...' : pageCount > 1 ? `تحميل الصور (${pageCount})` : 'تحميل الصورة'}
+            {loading ? 'جارٍ التحميل...' : 'تحميل الصورة'}
           </Button>
         </div>
       </div>
 
-      {/* The pages, one above the other. Each is PICTURE_WIDTH wide; on a smaller screen the preview is scaled down to fit. */}
-      <div ref={frame} className="w-full overflow-hidden" style={{ height: fit.height || undefined }}>
+      {/* Printable card. The image is always 960px wide; on a smaller screen the preview is scaled down to fit. */}
+      <div ref={frame} className="w-full overflow-hidden rounded-xl border border-border" style={{ height: fit.height || undefined }}>
         <div
           ref={ref}
-          data-picture-stage="1"
+          data-printable="1"
           dir="rtl"
-          style={{ width: PICTURE_WIDTH, display: 'flex', flexDirection: 'column', gap: 28, transform: `scale(${fit.scale})`, transformOrigin: 'top right' }}
+          style={{ width: PICTURE_WIDTH, transform: `scale(${fit.scale})`, transformOrigin: 'top right' }}
         >
-          <EventsPictures upcoming={upcoming} created={formatFullDate(today)} onPages={setPageCount} />
+          <EventsPicture upcoming={upcoming} created={formatFullDate(today)} />
         </div>
       </div>
     </div>

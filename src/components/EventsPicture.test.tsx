@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
-import EventsPicture, { PICTURE_WIDTH, PICTURE_HEIGHT } from './EventsPicture';
+import EventsPicture, { PICTURE_WIDTH } from './EventsPicture';
 import { makeBooking } from '@/test/factories';
 import { PAPER, paint } from '@/lib/paper';
 
@@ -10,14 +10,10 @@ const events = [
   makeBooking({ id: 'c', date: '2027-01-03', event_name: 'كامل الأحد', time_slot: 'full' }),                       // a Sunday
 ];
 
-afterEach(() => vi.restoreAllMocks());
-
 describe('EventsPicture', () => {
-  it('is a phone-shaped page, 1080 x 1350, and says what it lists and when it was made', () => {
+  it('is 960 wide and says what it lists and when it was made', () => {
     const { container } = render(<EventsPicture upcoming={events} created="الخميس 3 كانون الأول 2026" />);
-    const page = container.querySelector<HTMLElement>('[data-picture-page]')!;
-    expect([page.style.width, page.style.height]).toEqual([`${PICTURE_WIDTH}px`, `${PICTURE_HEIGHT}px`]);
-    expect(PICTURE_WIDTH / PICTURE_HEIGHT).toBeCloseTo(4 / 5);   // WhatsApp keeps a page this shape at its size
+    expect((container.firstElementChild as HTMLElement).style.width).toBe(`${PICTURE_WIDTH}px`);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('أفراح آل سلهب');
     expect(screen.getByText('المناسبات القادمة')).toBeInTheDocument();
     expect(screen.getByText('الخميس 3 كانون الأول 2026')).toBeInTheDocument();
@@ -83,44 +79,5 @@ describe('EventsPicture', () => {
     render(<EventsPicture upcoming={[]} created="x" />);
     expect(screen.getByText('لا توجد مناسبات قادمة')).toBeInTheDocument();
     expect(screen.queryAllByRole('heading', { level: 2 })).toHaveLength(0);
-  });
-
-  describe('over several pages', () => {
-    // Make every row 400 tall, so that about two fit on a page.
-    const tall = () => vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
-      return this.hasAttribute('data-event-row') ? 400 : 0;
-    });
-    const many = Array.from({ length: 5 }, (_, i) => makeBooking({ id: `e${i}`, date: `2026-12-${10 + i}`, event_name: `مناسبة ${i}` }));
-
-    it('puts the events on as many pages as they need, each event once and in order, and says which page it is', () => {
-      tall();
-      const { container } = render(<EventsPicture upcoming={many} created="x" />);
-      const pages = [...container.querySelectorAll('[data-picture-page]')];
-      expect(pages.length).toBeGreaterThan(1);
-      const names = pages.flatMap(p => [...p.querySelectorAll('[data-event-row]')].map(r => r.textContent));
-      expect(names.map(n => n!.match(/مناسبة \d/)![0])).toEqual(many.map(e => e.event_name));
-      pages.forEach((page, i) => expect(page).toHaveTextContent(`صفحة ${i + 1} من ${pages.length}`));
-    });
-
-    it('repeats the month heading, marked as continued, where a month runs on to the next page', () => {
-      tall();
-      render(<EventsPicture upcoming={many} created="x" />);
-      const headings = screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent);
-      expect(headings[0]).toBe('كانون الأول 2026');
-      expect(headings.slice(1).every(h => h === 'كانون الأول 2026(تابع)')).toBe(true);
-    });
-
-    it('tells the page how many pages there are', () => {
-      tall();
-      const counts: number[] = [];
-      const { container } = render(<EventsPicture upcoming={many} created="x" onPages={n => counts.push(n)} />);
-      expect(counts[counts.length - 1]).toBe(container.querySelectorAll('[data-picture-page]').length);
-    });
-
-    it('has no page number when everything fits on one page', () => {
-      const { container } = render(<EventsPicture upcoming={events} created="x" />);
-      expect(container.querySelectorAll('[data-picture-page]')).toHaveLength(1);
-      expect(container.textContent).not.toContain('صفحة');
-    });
   });
 });

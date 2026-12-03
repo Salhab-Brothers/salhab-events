@@ -144,54 +144,67 @@ describe('DownloadEventsImage', () => {
 describe('DownloadEventsImage: the choice of picture', () => {
   beforeEach(() => localStorage.removeItem('salhab_picture_style'));
 
-  it('offers a list and a table, shows the list first, and says which one is on', () => {
+  it('offers a table and a list, shows the table first, and says which one is on', () => {
     render(<DownloadEventsImage bookings={bookings} />);
     const group = screen.getByRole('group', { name: 'شكل الصورة' });
-    expect(within(group).getByRole('button', { name: 'قائمة' })).toHaveAttribute('aria-pressed', 'true');
-    expect(within(group).getByRole('button', { name: 'جدول' })).toHaveAttribute('aria-pressed', 'false');
-    expect(document.querySelector('[data-month-number]')).not.toBeNull();   // the list has month headings
-    expect(screen.queryByText('التاريخ')).toBeNull();
+    expect(within(group).getAllByRole('button').map(b => b.textContent)).toEqual(['جدول', 'قائمة']);
+    expect(within(group).getByRole('button', { name: 'جدول' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(group).getByRole('button', { name: 'قائمة' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText('19/06/2026')).toBeInTheDocument();           // the table writes dates in numbers
+    expect(document.querySelector('[data-month-number]')).toBeNull();     // and has no month headings
   });
 
-  it('switches to the table, with its dates in numbers, and remembers the choice', async () => {
+  it('switches to the list, and remembers the choice', async () => {
     const { unmount } = render(<DownloadEventsImage bookings={bookings} />);
-    await userEvent.click(screen.getByRole('button', { name: 'جدول' }));
-    expect(screen.getByRole('button', { name: 'جدول' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'قائمة' })).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByText('19/06/2026')).toBeInTheDocument();
-    expect(document.querySelector('[data-month-number]')).toBeNull();
-    expect(localStorage.getItem('salhab_picture_style')).toBe('table');
+    await userEvent.click(screen.getByRole('button', { name: 'قائمة' }));
+    expect(screen.getByRole('button', { name: 'قائمة' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'جدول' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByText('19/06/2026')).toBeNull();
+    expect(document.querySelector('[data-month-number]')).not.toBeNull();   // the list has month headings
+    expect(localStorage.getItem('salhab_picture_style')).toBe('list');
     unmount();
     render(<DownloadEventsImage bookings={bookings} />);   // the next visit
-    expect(screen.getByRole('button', { name: 'جدول' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('19/06/2026')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'قائمة' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('switches back to the list', async () => {
-    localStorage.setItem('salhab_picture_style', 'table');
+  it('switches back to the table', async () => {
+    localStorage.setItem('salhab_picture_style', 'list');
     render(<DownloadEventsImage bookings={bookings} />);
-    await userEvent.click(screen.getByRole('button', { name: 'قائمة' }));
-    expect(localStorage.getItem('salhab_picture_style')).toBe('list');
-    expect(screen.queryByText('19/06/2026')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'جدول' }));
+    expect(localStorage.getItem('salhab_picture_style')).toBe('table');
+    expect(screen.getByText('19/06/2026')).toBeInTheDocument();
   });
 
   it('draws whichever picture is chosen when downloading', async () => {
     render(<DownloadEventsImage bookings={bookings} />);
-    await userEvent.click(screen.getByRole('button', { name: 'جدول' }));
     await userEvent.click(screen.getByRole('button', { name: /تحميل الصورة/ }));
     await waitFor(() => expect(html2canvas).toHaveBeenCalledTimes(1));
-    expect(html2canvas.mock.calls[0]![0].textContent).toContain('19/06/2026');
+    expect(html2canvas.mock.calls[0]![0].textContent).toContain('19/06/2026');   // the table
+    await userEvent.click(screen.getByRole('button', { name: 'قائمة' }));
+    await userEvent.click(screen.getByRole('button', { name: /تحميل الصورة/ }));
+    await waitFor(() => expect(html2canvas).toHaveBeenCalledTimes(2));
+    expect(html2canvas.mock.calls[1]![0].textContent).not.toContain('19/06/2026');   // the list
   });
 
-  it('shows the list when a saved value is not one of the two, and still works when the browser will not remember', async () => {
+  it('shows the table when a saved value is not one of the two, and still works when the browser will not remember', async () => {
     localStorage.setItem('salhab_picture_style', 'something else');
     const { unmount } = render(<DownloadEventsImage bookings={bookings} />);
-    expect(screen.getByRole('button', { name: 'قائمة' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'جدول' })).toHaveAttribute('aria-pressed', 'true');
     unmount();
     const blocked = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('private window'); });
     render(<DownloadEventsImage bookings={bookings} />);
-    await userEvent.click(screen.getByRole('button', { name: 'جدول' }));
-    expect(screen.getByRole('button', { name: 'جدول' })).toHaveAttribute('aria-pressed', 'true');   // it still switches
+    await userEvent.click(screen.getByRole('button', { name: 'قائمة' }));
+    expect(screen.getByRole('button', { name: 'قائمة' })).toHaveAttribute('aria-pressed', 'true');   // it still switches
+    blocked.mockRestore();
+  });
+
+  it('shows the table when the browser will not even say what was saved', () => {
+    const blocked = vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key: string) => {
+      if (key === 'salhab_picture_style') throw new Error('blocked');
+      return null;
+    });
+    render(<DownloadEventsImage bookings={bookings} />);
+    expect(screen.getByRole('button', { name: 'جدول' })).toHaveAttribute('aria-pressed', 'true');
     blocked.mockRestore();
   });
 });

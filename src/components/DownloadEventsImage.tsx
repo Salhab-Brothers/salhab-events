@@ -26,13 +26,13 @@ function formatTimestampAr(date: string) {
 // list, a phone a smaller scale.
 const JPEG_QUALITY = 0.95;
 
-// Two ways to draw the picture: an agenda ("list": big dates, a heading for each month) and a denser table ("table": one
-// line to an event, the date in numbers). The admin's choice is remembered on this device.
+// Two ways to draw the picture: a denser table ("table": one line to an event, the date in numbers) and an agenda ("list":
+// big dates, a heading for each month). The table is shown first; the admin's choice is remembered on this device.
 type PictureStyle = 'list' | 'table';
 const STYLE_KEY = 'salhab_picture_style';
-const STYLES: { id: PictureStyle; label: string }[] = [{ id: 'list', label: 'قائمة' }, { id: 'table', label: 'جدول' }];
+const STYLES: { id: PictureStyle; label: string }[] = [{ id: 'table', label: 'جدول' }, { id: 'list', label: 'قائمة' }];
 const savedStyle = (): PictureStyle => {
-  try { return localStorage.getItem(STYLE_KEY) === 'table' ? 'table' : 'list'; } catch { return 'list'; }
+  try { return localStorage.getItem(STYLE_KEY) === 'list' ? 'list' : 'table'; } catch { return 'table'; }
 };
 
 const onAPhone = () => isPhone(navigator, typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches);

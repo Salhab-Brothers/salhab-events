@@ -5,6 +5,7 @@ import { Download, RefreshCw, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import EventsPicture, { PICTURE_WIDTH } from '@/components/EventsPicture';
 import { PAPER, paint } from '@/lib/paper';
+import { drawScale, isPhone, PHONE_LIMITS, COMPUTER_LIMITS } from '@/lib/canvasScale';
 import html2canvas from 'html2canvas';
 import type { Booking } from '@/types';
 
@@ -20,9 +21,11 @@ function formatTimestampAr(date: string) {
 }
 
 // The picture is always laid out PICTURE_WIDTH wide and drawn at up to 4x; the preview on screen is only scaled to fit.
-// A phone's canvas holds about 16 million pixels, so a long list is drawn at a smaller scale rather than failing.
-const MAX_SCALE = 4;
-const MAX_PIXELS = 16_000_000;
+// How large it can be drawn depends on the device (see src/lib/canvasScale.ts): a computer manages 4x even for a long
+// list, a phone a smaller scale.
+const JPEG_QUALITY = 0.95;
+
+const onAPhone = () => isPhone(navigator, typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches);
 
 interface DownloadEventsImageProps {
   bookings: Booking[];
@@ -67,7 +70,7 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
 
   const renderCanvas = async () => {
     await document.fonts.ready;
-    const scale = Math.min(MAX_SCALE, Math.sqrt(MAX_PIXELS / (PICTURE_WIDTH * ref.current!.offsetHeight)));
+    const scale = drawScale(PICTURE_WIDTH, ref.current!.offsetHeight, onAPhone() ? PHONE_LIMITS : COMPUTER_LIMITS);
     return html2canvas(ref.current!, {
       scale,
       useCORS: true,
@@ -95,7 +98,7 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
     const canvas = await renderCanvas();
     const link = document.createElement('a');
     link.download = `افراح-ال-سلهب-${format(today, 'yyyy-MM-dd')}.jpg`;
-    link.href = canvas.toDataURL('image/jpeg', 1.0);
+    link.href = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
     link.click();
     updateTimestamp();
     setLoading(false);
@@ -107,7 +110,7 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
     setLoading(true);
     try {
       const canvas = await renderCanvas();
-      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 1));
+      const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY));
       if (blob) await navigator.share({ files: [new File([blob], `افراح-ال-سلهب-${format(today, 'yyyy-MM-dd')}.jpg`, { type: 'image/jpeg' })] });
       updateTimestamp();
     } catch (err) {

@@ -94,19 +94,36 @@ describe('DownloadEventsImage', () => {
     onclone(document.implementation.createHTMLDocument('empty')); // nothing to patch
   });
 
-  it('draws at 4x, and at a smaller scale when the list is long enough that a phone could not hold the canvas', async () => {
+  it('draws a computer\'s picture at 4x even for a long list, up to the longest side a browser allows', async () => {
     const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get');
-    height.mockReturnValue(1000);
+    height.mockReturnValue(3588);   // about 14 events: 3840 x 14352 pixels
     render(<DownloadEventsImage bookings={bookings} />);
     await userEvent.click(screen.getByRole('button', { name: /تحميل الصورة/ }));
     await waitFor(() => expect(html2canvas).toHaveBeenCalledTimes(1));
     expect(html2canvas.mock.calls[0]![1]).toMatchObject({ scale: 4 });
-    height.mockReturnValue(10000);   // 960 x 10000 x 4 x 4 is far more than 16 million pixels
+    height.mockReturnValue(8000);   // 4x would be 32000 pixels long
     await userEvent.click(screen.getByRole('button', { name: /تحميل الصورة/ }));
     await waitFor(() => expect(html2canvas).toHaveBeenCalledTimes(2));
-    const scale = (html2canvas.mock.calls[1]![1] as { scale: number }).scale;
-    expect(scale).toBeCloseTo(Math.sqrt(16_000_000 / (960 * 10000)), 5);
-    expect(960 * scale * 10000 * scale).toBeLessThanOrEqual(16_000_001);
+    expect((html2canvas.mock.calls[1]![1] as { scale: number }).scale).toBe(2);   // 16000 / 8000
+  });
+
+  it('draws a phone\'s picture smaller when the list is long, since a phone\'s canvas holds about 16 million pixels', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)');
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(3588);
+    render(<DownloadEventsImage bookings={bookings} />);
+    await userEvent.click(screen.getByRole('button', { name: /تحميل الصورة/ }));
+    await waitFor(() => expect(html2canvas).toHaveBeenCalledTimes(1));
+    const scale = (html2canvas.mock.calls[0]![1] as { scale: number }).scale;
+    expect(scale).toBeCloseTo(Math.sqrt(16_000_000 / (960 * 3588)), 5);
+    expect(960 * scale * 3588 * scale).toBeLessThanOrEqual(16_000_001);
+  });
+
+  it('saves the picture as a high-quality JPEG', async () => {
+    const toDataURL = vi.fn(() => 'data:image/jpeg;base64,AAA');
+    html2canvas.mockResolvedValue({ toDataURL });
+    render(<DownloadEventsImage bookings={bookings} />);
+    await userEvent.click(screen.getByRole('button', { name: /تحميل الصورة/ }));
+    await waitFor(() => expect(toDataURL).toHaveBeenCalledWith('image/jpeg', 0.95));
   });
 
   it('refreshes through the callback and records the time', async () => {

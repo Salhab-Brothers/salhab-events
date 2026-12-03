@@ -141,6 +141,14 @@ describe('DownloadEventsImage', () => {
   });
 });
 
+describe('DownloadEventsImage: the preview', () => {
+  it('has a frame no wider than the picture, so that a wide screen leaves no gap beside it', () => {
+    const { container } = render(<DownloadEventsImage bookings={bookings} />);
+    const frame = container.querySelector('[data-printable]')!.parentElement!;
+    expect(frame.style.maxWidth).toBe('960px');
+  });
+});
+
 describe('DownloadEventsImage: the choice of picture', () => {
   beforeEach(() => localStorage.removeItem('salhab_picture_style'));
 

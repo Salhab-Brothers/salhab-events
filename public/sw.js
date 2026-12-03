@@ -1,8 +1,9 @@
 // Minimal offline support. It keeps the app itself (page, scripts, styles, icons) so the
 // calendar opens without a connection. It never touches data: only same-origin GET requests
 // are handled, so Supabase (bookings, login) and the captcha always go straight to the network.
-const CACHE = 'shell-v1';
-const SHELL = ['/', '/manifest.json', '/favicon.svg', '/icon-192.png', '/icon-512.png'];
+const CACHE = 'shell-v2';
+// The page itself ('/') is not listed: it is always network first (below), so a fetch of '/' never returns an old copy.
+const SHELL = ['/manifest.json', '/favicon.svg', '/icon-192.png', '/icon-512.png'];
 const MAX_ASSETS = 60; // hashed build files pile up across deploys; keep the newest ones
 
 const offlinePage = () => new Response(
@@ -18,14 +19,25 @@ async function trimAssets(cache) {
 }
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', ...SHELL])).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
+      .then((keys) => {
+        const old = keys.filter((k) => k !== CACHE);
+        return Promise.all(old.map((k) => caches.delete(k))).then(() => old.length > 0);
+      })
+      .then(async (replacedAnOlderVersion) => {
+        await self.clients.claim();
+        // A page opened by an older version keeps running its old scripts until it is reloaded (a phone app that
+        // was only put in the background can do that for days), so reload every open page once, now.
+        if (replacedAnOlderVersion) {
+          const open = await self.clients.matchAll({ type: 'window' });
+          open.forEach((c) => c.navigate(c.url).catch(() => {}));
+        }
+      }),
   );
 });
 

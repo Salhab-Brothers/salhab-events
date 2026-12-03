@@ -78,7 +78,6 @@ export default function AdminAuth() {
                   id="admin-password"
                   autoComplete="current-password"
                   type={showPw ? 'text' : 'password'}
-                  placeholder="••••••••"
                   value={password}
                   onChange={e => { setPassword(e.target.value); setError(''); }}
                   className="font-body pl-11"
@@ -87,8 +86,8 @@ export default function AdminAuth() {
                 />
               </div>
             </div>
-            {error && <p className="text-sm font-body text-destructive">{error}</p>}
-            <Button type="submit" disabled={loading} className="w-full font-body mt-2">دخول</Button>
+            {error && <p role="alert" className="text-sm font-body text-destructive">{error}</p>}
+            <Button type="submit" disabled={loading} className="w-full font-body mt-2">{loading ? 'جارٍ الدخول...' : 'دخول'}</Button>
           </form>
         </div>
       </div>

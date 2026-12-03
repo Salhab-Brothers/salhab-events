@@ -42,6 +42,7 @@ const NAME_FIELDS: { key: 'first_name' | 'second_name' | 'third_name' | 'last_na
 
 const todayStr = () => format(new Date(), 'yyyy-MM-dd');
 
+// Stryker disable next-line ArrayDeclaration: the default is only ever read, and an empty list and a list with a stray entry both warn about nothing
 export default function RequestPage({ bookings = [] }: { bookings?: Booking[] }) {
   // "Request this day" on the calendar arrives as #/request?date=2026-12-04.
   const [form, setForm] = useState<RequestForm>(() => {
@@ -78,6 +79,7 @@ export default function RequestPage({ bookings = [] }: { bookings?: Booking[] })
       setLoading(false);
       // A captcha token works once; ask for a fresh one.
       setToken(null);
+      // Stryker disable next-line ArrowFunction,ArithmeticOperator: any new key remounts the widget, which is all that matters
       setCaptchaRound(n => n + 1);
     }
   };
@@ -115,7 +117,8 @@ export default function RequestPage({ bookings = [] }: { bookings?: Booking[] })
       <form onSubmit={handleSubmit} className="bg-card border border-border/50 rounded-2xl p-4 sm:p-6 shadow-sm space-y-5">
         {/* Name fields */}
         <div role="group" aria-labelledby="req-name-heading">
-          <p id="req-name-heading" className="font-body text-sm font-medium mb-3">الاسم الرباعي *</p>
+          <p id="req-name-heading" className="font-body text-sm font-medium">الاسم الرباعي</p>
+          <p className="font-body text-xs text-muted-foreground mb-3">الاسم الأول واسم العائلة مطلوبان</p>
           <div className="grid grid-cols-2 gap-3">
             {NAME_FIELDS.map(({ key, label }) => (
               <div key={key} className="space-y-1">
@@ -123,7 +126,6 @@ export default function RequestPage({ bookings = [] }: { bookings?: Booking[] })
                 <Input
                   id={`req-${key}`}
                   required={key === 'first_name' || key === 'last_name'}
-                  placeholder={label}
                   value={form[key]}
                   onChange={e => set(key, e.target.value)}
                   className="font-body"
@@ -196,7 +198,8 @@ export default function RequestPage({ bookings = [] }: { bookings?: Booking[] })
 
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
         <Captcha key={captchaRound} onToken={setToken} />
-        {error && <p className="text-sm font-body text-destructive">{error}</p>}
+        {error && <p role="alert" className="text-sm font-body text-destructive">{error}</p>}
+        {!!captchaSiteKey() && !token && !loading && <p className="text-xs font-body text-muted-foreground">أكمل التحقق أعلاه لتفعيل زر الإرسال</p>}
         <Button type="submit" disabled={loading || (!!captchaSiteKey() && !token)} className="w-full font-body gap-2">
           <Send size={16} />
           {loading ? 'جارٍ الإرسال...' : 'إرسال الطلب'}

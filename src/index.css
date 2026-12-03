@@ -32,8 +32,8 @@
     /* The hall's brass: what is booked (see src/lib/look.ts) */
     --gold: 43 80% 30%;
     --gold-foreground: 0 0% 100%;   /* text on solid brass */
-    /* An Islamic holiday on the calendar: the one colour that is neither booked nor brand */
-    --holiday: 265 40% 40%;
+    /* An Islamic holiday: the traditional deep green, apart from the teal of the brand and the brass of a booking */
+    --holiday: 140 45% 28%;
 
     --font-heading: 'Cairo Variable', sans-serif;
     --font-body: 'Cairo Variable', sans-serif;
@@ -64,7 +64,7 @@
 
     --gold: 43 85% 58%;
     --gold-foreground: 195 30% 7%;
-    --holiday: 265 60% 76%;
+    --holiday: 140 50% 60%;
   }
 }
 

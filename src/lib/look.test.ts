@@ -33,9 +33,10 @@ describe('look', () => {
     for (const cls of [SLOT_CHIP, DIWAN_CHIP, ...Object.values(BOOKING_STATUS), ...Object.values(REQUEST_STATUS)]) expect(cls).toContain(CHIP);
   });
 
-  it('uses one violet for every holiday', () => {
-    expect(HOLIDAY_RING).toContain('holiday');
+  it('uses one green for every holiday, a token and not a fixed hue', () => {
+    expect(HOLIDAY_RING).toContain('outline-holiday');
     expect(HOLIDAY_BOX).toContain('holiday');
+    expect(`${HOLIDAY_RING} ${HOLIDAY_BOX}`).not.toMatch(HUES);
   });
 });
 

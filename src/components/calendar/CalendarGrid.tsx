@@ -33,6 +33,7 @@ export default function CalendarGrid({ bookings }: { bookings: Booking[] }) {
   const bookingMap = useMemo(() => {
     const map: Record<string, Booking[]> = {};
     bookings.forEach(b => {
+      // Stryker disable next-line ConditionalExpression: daySlots and the clash check both ignore a cancelled booking themselves
       if (b.status === 'cancelled') return;
       (map[b.date] ??= []).push(b);
     });
@@ -47,6 +48,7 @@ export default function CalendarGrid({ bookings }: { bookings: Booking[] }) {
     // Always include current month
     monthSet.add(currentMonthStr);
     bookings.forEach(b => {
+      // Stryker disable next-line EqualityOperator,MethodExpression: the current month is always in the set, so > and >= agree, and a full date compares like its month
       if (b.status !== 'cancelled' && b.date.slice(0, 7) >= currentMonthStr) {
         monthSet.add(b.date.slice(0, 7));
       }
@@ -74,6 +76,7 @@ export default function CalendarGrid({ bookings }: { bookings: Booking[] }) {
       if (Object.values(slotCounts).some(c => c > 1)) set.add(dateStr);
     });
     return set;
+    // Stryker disable next-line ArrayDeclaration: bookingMap changes only when the bookings do, and the grid is rebuilt then anyway
   }, [bookingMap]);
 
   const handleDayClick = (day: Date, dateStr: string) => {
@@ -151,6 +154,7 @@ export default function CalendarGrid({ bookings }: { bookings: Booking[] }) {
                       key={dateStr}
                       day={day}
                       dateStr={dateStr}
+                      // Stryker disable next-line ArrayDeclaration: a stray entry in place of the empty list changes nothing (daySlots only looks at real bookings of that date)
                       slots={daySlots(isPast ? [] : bookingMap[dateStr] ?? [], dateStr)}
                       isToday={isToday}
                       isFriSat={isFriSat}

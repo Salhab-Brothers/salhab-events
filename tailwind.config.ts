@@ -22,7 +22,6 @@ export default {
         noto: ['Cairo Variable', 'sans-serif'],
       },
       colors: {
-        holiday: 'hsl(var(--holiday) / <alpha-value>)',
         gold: {
           DEFAULT: 'hsl(var(--gold) / <alpha-value>)',
           foreground: 'hsl(var(--gold-foreground) / <alpha-value>)',

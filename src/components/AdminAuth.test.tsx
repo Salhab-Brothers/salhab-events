@@ -42,7 +42,7 @@ describe('AdminAuth', () => {
     render(<AdminAuth />);
     await fill('0501234567', 'secret');
     await userEvent.click(screen.getByRole('button', { name: 'دخول' }));
-    expect(screen.getByRole('button', { name: 'دخول' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'جارٍ الدخول...' })).toBeDisabled();
     resolve();
     await waitFor(() => expect(screen.getByRole('button', { name: 'دخول' })).toBeEnabled());
   });
@@ -82,3 +82,14 @@ describe('AdminAuth', () => {
   });
 });
 
+
+describe('AdminAuth errors', () => {
+  it('announces a wrong password to screen readers', async () => {
+    signInAdmin.mockRejectedValue(new Error('bad'));
+    render(<AdminAuth />);
+    await userEvent.type(screen.getByLabelText('رقم الهاتف'), '0501234567');
+    await userEvent.type(screen.getByLabelText('كلمة المرور'), 'x');
+    await userEvent.click(screen.getByRole('button', { name: 'دخول' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('رقم الهاتف أو كلمة المرور غير صحيحة');
+  });
+});

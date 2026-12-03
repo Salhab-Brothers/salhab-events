@@ -26,6 +26,17 @@ describe('paint', () => {
     expect(paint([0, 100, 50])).toBe('rgb(255, 0, 0)');
     expect(paint([120, 100, 25])).toBe('rgb(0, 128, 0)');
   });
+  it('handles light, saturated colours and every hue sector', () => {
+    expect(paint([0, 100, 75])).toBe('rgb(255, 128, 128)');
+    expect(paint([240, 100, 50])).toBe('rgb(0, 0, 255)');
+    expect(paint([60, 100, 50])).toBe('rgb(255, 255, 0)');
+    expect(paint([300, 50, 40])).toBe('rgb(153, 51, 153)');
+    expect(paint([45, 100, 50])).toBe('rgb(255, 191, 0)');   // a hue between two sectors
+  });
+  it('keeps an alpha of 1 as plain rgb and a smaller one as rgba', () => {
+    expect(paint([0, 0, 0], 1)).toBe('rgb(0, 0, 0)');
+    expect(paint([0, 0, 0], 0)).toBe('rgba(0, 0, 0, 0)');
+  });
   it('adds an alpha when it is not 1', () => {
     expect(paint([0, 0, 100], 0.5)).toBe('rgba(255, 255, 255, 0.5)');
   });

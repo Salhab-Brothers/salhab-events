@@ -38,8 +38,10 @@ describe('captcha on the booking request form', () => {
 
     const send = screen.getByRole('button', { name: /إرسال/ });
     expect(send).toBeDisabled();
+    expect(screen.getByText('أكمل التحقق أعلاه لتفعيل زر الإرسال')).toBeInTheDocument();   // says why the button is off
     await userEvent.click(screen.getByRole('button', { name: 'solve' }));
     expect(send).toBeEnabled();
+    expect(screen.queryByText('أكمل التحقق أعلاه لتفعيل زر الإرسال')).toBeNull();
     await userEvent.click(send);
 
     await screen.findByText('تم إرسال طلبك بنجاح');

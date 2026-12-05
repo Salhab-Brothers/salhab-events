@@ -185,8 +185,9 @@ export default function DownloadEventsImage({ bookings, onRefresh }: DownloadEve
         ))}
       </div>
 
-      {/* Printable card. The image is always 960px wide; on a smaller screen the preview is scaled down to fit. */}
-      <div ref={frame} className="w-full overflow-hidden rounded-xl border border-border" style={{ height: fit.height || undefined }}>
+      {/* Printable card. The image is always 960px wide; on a smaller screen the preview is scaled down to fit, and on a larger
+          one the frame is no wider than the picture (otherwise it would leave a gap beside it). */}
+      <div ref={frame} className="w-full overflow-hidden rounded-xl border border-border" style={{ height: fit.height || undefined, maxWidth: PICTURE_WIDTH }}>
         <div
           ref={ref}
           data-printable="1"
